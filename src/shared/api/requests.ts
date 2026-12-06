@@ -1,3 +1,5 @@
+import { API_BASE, authHeaders, parseJson } from "./client";
+
 export type ApiRequest = {
   _id: string;
   title: string;
@@ -19,29 +21,23 @@ type ApiListResponse<T> = {
   message?: string;
 };
 
-async function parseJson<T>(response: Response): Promise<T> {
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload.message || "Request failed");
-  }
-  return payload;
-}
-
 export async function fetchRequests() {
-  const response = await fetch("/api/requests");
+  const response = await fetch(`${API_BASE}/requests`);
   const payload = await parseJson<ApiListResponse<ApiRequest>>(response);
   return payload.data;
 }
 
-export async function fetchMyRequests(userId: string): Promise<ApiRequest[]> {
-  const response = await fetch(`/api/requests?userId=${encodeURIComponent(userId)}&limit=50`);
+export async function fetchMyRequests(token: string): Promise<ApiRequest[]> {
+  const response = await fetch(`${API_BASE}/requests/mine?limit=50`, {
+    headers: authHeaders(token),
+  });
   const payload = await parseJson<ApiListResponse<ApiRequest>>(response);
   return payload.data;
 }
 
 
 export async function createRequest(payload: Record<string, unknown>, token: string) {
-  const response = await fetch("/api/requests", {
+  const response = await fetch(`${API_BASE}/requests`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -53,13 +49,13 @@ export async function createRequest(payload: Record<string, unknown>, token: str
 }
 
 export async function fetchRequestById(id: string) {
-  const response = await fetch(`/api/requests/${id}`);
+  const response = await fetch(`${API_BASE}/requests/${id}`);
   const payload = await parseJson<{ success: boolean; data: ApiRequest }>(response);
   return payload.data;
 }
 
 export async function submitOffer(requestId: string, price: number, note: string, token: string) {
-  const response = await fetch(`/api/requests/${requestId}/offers`, {
+  const response = await fetch(`${API_BASE}/requests/${requestId}/offers`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

@@ -1,3 +1,5 @@
+import { API_BASE, parseJson } from "./client";
+
 export type ApiAd = {
   _id: string;
   title: string;
@@ -40,29 +42,21 @@ type ApiItemResponse<T> = {
   message?: string;
 };
 
-async function parseJson<T>(response: Response): Promise<T> {
-  const payload = await response.json();
-  if (!response.ok) {
-    throw new Error(payload.message || "Request failed");
-  }
-  return payload;
-}
-
 export async function fetchAuctionAds() {
-  const response = await fetch("/api/ads?listingType=auction");
+  const response = await fetch(`${API_BASE}/ads?listingType=auction`);
   const payload = await parseJson<ApiListResponse<ApiAd>>(response);
   return payload.data;
 }
 
 export async function fetchAdById(id: string) {
-  const response = await fetch(`/api/ads/${id}`);
+  const response = await fetch(`${API_BASE}/ads/${id}`);
   const payload = await parseJson<ApiItemResponse<ApiAd>>(response);
   return payload.data;
 }
 
 // AFTER
 export async function createAd(payload: Record<string, unknown>, token: string) {
-  const response = await fetch("/api/ads", {
+  const response = await fetch(`${API_BASE}/ads`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -74,7 +68,7 @@ export async function createAd(payload: Record<string, unknown>, token: string) 
 }
 
 export async function placeBid(adId: string, amount: number, token: string, bidderName?: string) {
-  const response = await fetch(`/api/ads/${adId}/bids`, {
+  const response = await fetch(`${API_BASE}/ads/${adId}/bids`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",

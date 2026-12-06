@@ -132,15 +132,18 @@ async function seedDatabase() {
     console.log(`Seeded ${demoRequests.length} demo requests`);
   }
 
+  // No default admin. A hardcoded password in a public repo is an open door.
+  // Set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create the first admin.
   const adminExists = await User.findOne({ role: 'admin' });
   if (!adminExists) {
-    await User.create({
-      name: 'Admin',
-      email: 'admin@mazadly.com',
-      password: 'admin123',
-      role: 'admin',
-    });
-    console.log('Default admin created: admin@mazadly.com / admin123');
+    const email = process.env.ADMIN_EMAIL;
+    const password = process.env.ADMIN_PASSWORD;
+    if (email && password) {
+      await User.create({ name: 'Admin', email, password, role: 'admin' });
+      console.log(`Admin account created for ${email}`);
+    } else {
+      console.log('No admin account exists. Set ADMIN_EMAIL and ADMIN_PASSWORD in .env to create one.');
+    }
   }
 }
 

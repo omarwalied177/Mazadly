@@ -36,15 +36,9 @@ const createRequest = async (req, res) => {
 
 const getRequests = async (req, res) => {
   try {
-    const { category, page = 1, limit = 20, userId } = req.query;
-    const query = {};
-
-    // If userId is provided, show all statuses for that user (for dashboard)
-    if (userId) {
-      query.createdBy = userId;
-    } else {
-      query.status = 'active';
-    }
+    const { category, page = 1, limit = 20 } = req.query;
+    // Public feed: active requests only. A user's own requests live at /requests/mine.
+    const query = { status: 'active' };
 
     if (category) query.category = category;
 
@@ -65,6 +59,21 @@ const getRequests = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ─── Get My Requests ─────────────────────────────────────────────────────
+
+const getMyRequests = async (req, res) => {
+  try {
+    const { limit = 50 } = req.query;
+    const requests = await Request.find({ createdBy: req.user._id })
+      .sort({ createdAt: -1 })
+      .limit(Math.min(Number(limit) || 50, 100));
+
+    res.status(200).json({ success: true, count: requests.length, data: requests });
+  } catch (error) {
+    res.status(500).json({ success: false, message: 'Could not load your requests' });
   }
 };
 
@@ -284,6 +293,7 @@ const rejectOffer = async (req, res) => {
 module.exports = {
   createRequest,
   getRequests,
+  getMyRequests,
   getRequestById,
   updateRequest,
   deleteRequest,

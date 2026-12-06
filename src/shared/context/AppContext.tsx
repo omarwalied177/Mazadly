@@ -51,13 +51,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [isLoadingDashboard, setIsLoadingDashboard] = useState(false);
 
   const refreshDashboard = useCallback(async () => {
-    if (!user?.id) return;
+    if (!user?.id || !user?.token) return;
     setIsLoadingDashboard(true);
     try {
       const [bids, notifs, requests] = await Promise.all([
-        fetchMyBids(user.id),
-        fetchNotifications(user.id),
-        fetchMyRequests(user.id),
+        fetchMyBids(user.token),
+        fetchNotifications(user.token),
+        fetchMyRequests(user.token),
       ]);
       setActiveBids(bids);
       setNotifications(notifs);
@@ -67,7 +67,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoadingDashboard(false);
     }
-  }, [user?.id]);
+  }, [user?.id, user?.token]);
 
 useEffect(() => {
   if (isAuthenticated && user?.id) {
@@ -95,7 +95,7 @@ useEffect(() => {
 
   const addNotification = useCallback(
     (notif: { text: string; type: "warning" | "info" | "success"; adId?: string }) => {
-      if (!user?.id) return;
+      if (!user?.id || !user?.token) return;
       const optimistic: AppNotification = {
         id: Math.random().toString(36).slice(2),
         text: notif.text,
@@ -104,16 +104,16 @@ useEffect(() => {
         read: false,
       };
       setNotifications((prev) => [optimistic, ...prev.slice(0, 19)]);
-      saveNotification(user.id, notif).catch(console.error);
+      saveNotification(user.token, notif).catch(console.error);
     },
-    [user?.id]
+    [user?.id, user?.token]
   );
 
   const markAllRead = useCallback(() => {
-    if (!user?.id) return;
+    if (!user?.id || !user?.token) return;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    markAllNotificationsRead(user.id).catch(console.error);
-  }, [user?.id]);
+    markAllNotificationsRead(user.token).catch(console.error);
+  }, [user?.id, user?.token]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 

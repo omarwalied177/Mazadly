@@ -1,7 +1,12 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-const JWT_SECRET = process.env.JWT_SECRET || 'mazadly_secret_key_2024';
+// No fallback secret: a hardcoded default would let anyone forge tokens.
+if (!process.env.JWT_SECRET) {
+  throw new Error('JWT_SECRET is not set. Copy back-end/.env.example to back-end/.env and generate one with: openssl rand -hex 32');
+}
+
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Verify JWT and attach user to req
 const protect = async (req, res, next) => {

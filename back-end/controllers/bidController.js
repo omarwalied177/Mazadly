@@ -1,23 +1,11 @@
 const Bid = require('../models/Bid');
-const Ad = require('../models/Ad');
 
 const getMyBids = async (req, res) => {
   try {
-    // Support lookup by userId (ObjectId) OR legacy bidderName string
-    const { userId, bidderName } = req.query;
-
-    let bids;
-    if (userId) {
-      bids = await Bid.find({ createdBy: userId })
-        .populate('ad', 'title images category currentBid startingBid auctionEndDate status listingType bidIncrement')
-        .sort({ createdAt: -1 });
-    } else if (bidderName) {
-      bids = await Bid.find({ bidderName })
-        .populate('ad', 'title images category currentBid startingBid auctionEndDate status listingType bidIncrement')
-        .sort({ createdAt: -1 });
-    } else {
-      return res.status(400).json({ success: false, message: 'userId or bidderName is required' });
-    }
+    // The signed-in user comes from the verified token, never from the query string.
+    const bids = await Bid.find({ createdBy: req.user._id })
+      .populate('ad', 'title images category currentBid startingBid auctionEndDate status listingType bidIncrement')
+      .sort({ createdAt: -1 });
 
     const enriched = bids.map(bid => {
       const ad = bid.ad;
@@ -47,7 +35,7 @@ const getMyBids = async (req, res) => {
 
     res.json({ success: true, data: enriched });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({ success: false, message: 'Could not load your bids' });
   }
 };
 

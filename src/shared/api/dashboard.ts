@@ -1,20 +1,18 @@
 import type { ActiveBid, AppNotification } from "../context/AppContext";
+import { API_BASE, authHeaders, parseJson } from "./client";
 
-async function parseJson<T>(res: Response): Promise<T> {
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.message || "Request failed");
-  return data;
-}
-
-export async function fetchMyBids(userId: string): Promise<ActiveBid[]> {
-  // Use userId param — backend supports both userId and legacy bidderName
-  const res = await fetch(`/api/bids/mine?userId=${encodeURIComponent(userId)}`);
+export async function fetchMyBids(token: string): Promise<ActiveBid[]> {
+  const res = await fetch(`${API_BASE}/bids/mine`, {
+    headers: authHeaders(token),
+  });
   const payload = await parseJson<{ success: boolean; data: ActiveBid[] }>(res);
   return payload.data;
 }
 
-export async function fetchNotifications(userId: string): Promise<AppNotification[]> {
-  const res = await fetch(`/api/notifications?userId=${encodeURIComponent(userId)}`);
+export async function fetchNotifications(token: string): Promise<AppNotification[]> {
+  const res = await fetch(`${API_BASE}/notifications`, {
+    headers: authHeaders(token),
+  });
   const payload = await parseJson<{ success: boolean; data: any[] }>(res);
   return payload.data.map((n) => ({
     id: n._id,
@@ -26,19 +24,20 @@ export async function fetchNotifications(userId: string): Promise<AppNotificatio
 }
 
 export async function saveNotification(
-  userId: string,
+  token: string,
   notif: { text: string; type: "warning" | "info" | "success"; adId?: string }
 ): Promise<void> {
-  await fetch("/api/notifications", {
+  await fetch(`${API_BASE}/notifications`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ userId, ...notif }),
+    headers: { "Content-Type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(notif),
   });
 }
 
-export async function markAllNotificationsRead(userId: string): Promise<void> {
-  await fetch(`/api/notifications/read-all?userId=${encodeURIComponent(userId)}`, {
+export async function markAllNotificationsRead(token: string): Promise<void> {
+  await fetch(`${API_BASE}/notifications/read-all`, {
     method: "PATCH",
+    headers: authHeaders(token),
   });
 }
 

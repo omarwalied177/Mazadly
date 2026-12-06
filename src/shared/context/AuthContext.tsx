@@ -21,7 +21,7 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
-const API = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+import { API_BASE as API } from "../api/client";
 const STORAGE_KEY = "mazadly_auth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
