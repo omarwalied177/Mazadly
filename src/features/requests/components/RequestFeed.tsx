@@ -9,7 +9,7 @@ import {
 } from "../../../shared/api/requests";
 
 export function RequestFeed({ category, query, onViewAll }: { category: string; query: string; onViewAll?: () => void }) {
-  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedId] = useState<string | null>(null);
   const [feedRequests, setFeedRequests] = useState<RequestCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
