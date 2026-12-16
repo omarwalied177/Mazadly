@@ -69,7 +69,7 @@ npm install
 npm run dev               # http://localhost:5173
 ```
 
-Vite proxies `/api` to `http://localhost:5000`, so both servers just need to be running. For a build that talks to a different API host, set `VITE_API_URL` (for example `https://mazadly-api.onrender.com/api`) before `npm run build`.
+Vite proxies `/api` to `http://localhost:5000`, so both servers just need to be running. For a build that talks to a different API host, set `VITE_API_URL` before `npm run build`. Leave it unset when the front end and the API are served from the same deployment, which is what the Vercel setup below does.
 
 ## Environment variables
 
@@ -87,6 +87,24 @@ Vite proxies `/api` to `http://localhost:5000`, so both servers just need to be 
 | `VITE_API_URL` | front end | API base URL for production builds |
 
 `.env` is git-ignored. Only `.env.example` with placeholders is committed.
+
+## Deploy on Vercel
+
+The repository deploys as a single Vercel project: the Vite build becomes the static site, and `api/index.js` runs the Express app as a serverless function, so `/api/*` and the pages share one domain. `vercel.json` holds the build and the rewrites.
+
+1. Import the repository in Vercel. The defaults in `vercel.json` are enough; do not set an output directory or a framework preset by hand.
+2. Add these environment variables for Production and Preview:
+   `MONGODB_URI`, `JWT_SECRET`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CORS_ORIGIN` set to the deployment's own origin. Leave `VITE_API_URL` unset so the front end calls `/api` on the same host.
+3. Deploy. The first request may take a few seconds while the function connects to MongoDB.
+4. Seed the empty database once, from a machine with the same `MONGODB_URI`:
+
+```bash
+cd back-end
+npm ci
+MONGODB_URI="..." npm run seed
+```
+
+The seed is safe to re-run: it only fills collections that are empty, and it creates no admin unless `ADMIN_EMAIL` and `ADMIN_PASSWORD` are set.
 
 ## API
 
