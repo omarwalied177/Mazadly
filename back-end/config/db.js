@@ -7,14 +7,16 @@ const connectDB = async () => {
     }
 
     const conn = await mongoose.connect(process.env.MONGODB_URI, {
-      serverSelectionTimeoutMS: 10000
+      serverSelectionTimeoutMS: 10000,
+      // Serverless functions are reused between requests; keep a small pool.
+      maxPoolSize: 5
     });
 
     // Log the host only - the URI itself contains the database password.
     console.log(`MongoDB connected: ${conn.connection.host}/${conn.connection.name}`);
   } catch (error) {
     console.error('MongoDB connection failed:', error.message);
-    process.exit(1);
+    throw error;
   }
 };
 
