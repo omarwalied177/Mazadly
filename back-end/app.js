@@ -16,6 +16,7 @@ const requestRoutes = require('./routes/requestRoutes');
 const bidRoutes = require('./routes/bidRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const conversationRoutes = require('./routes/conversationRoutes');
 
 const app = express();
 
@@ -58,6 +59,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/ads', adRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/bids', bidRoutes);
+app.use('/api/conversations', conversationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 
