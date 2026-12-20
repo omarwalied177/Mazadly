@@ -146,31 +146,31 @@ export function RequestProductPage() {
 
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#F8FAFC" }}>
-        <div className="max-w-md w-full text-center bg-white rounded-3xl p-12 border" style={{ borderColor: "#E5E7EB" }}>
-          <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(59,130,246,0.1)" }}>
-            <Search className="w-10 h-10" style={{ color: "#3B82F6" }} />
+      <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "var(--canvas)" }}>
+        <div className="max-w-md w-full text-center bg-white rounded-3xl p-12 border" style={{ borderColor: "var(--line)" }}>
+          <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "var(--canvas)" }}>
+            <Search className="w-10 h-10" style={{ color: "var(--ink-2)" }} />
           </div>
-          <h2 className="mb-3" style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.75rem" }}>Request Posted!</h2>
-          <p className="mb-2" style={{ color: "#8896AB", lineHeight: 1.75 }}>
-            Your request for <strong style={{ color: "#0B192C" }}>"{requestTitle}"</strong> is now live. Sellers can see it and start sending you offers.
+          <h2 className="mb-3" style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-20)" }}>Request Posted!</h2>
+          <p className="mb-2" style={{ color: "var(--ink-3)", lineHeight: 1.75 }}>
+            Your request for <strong style={{ color: "var(--ink)" }}>"{requestTitle}"</strong> is now live. Sellers can see it and start sending you offers.
           </p>
-          <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full mb-6 text-sm" style={{ backgroundColor: "rgba(16,185,129,0.1)", color: "#10B981", fontWeight: 600 }}>
+          <div className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full mb-6 text-sm" style={{ backgroundColor: "var(--canvas)", color: "var(--ok)", fontWeight: 600 }}>
             <Zap className="w-3.5 h-3.5" />
             You'll be notified when sellers respond.
           </div>
           <div className="flex flex-col gap-3">
             <button
               onClick={() => navigate("/")}
-              className="w-full py-3.5 rounded-xl text-sm text-white transition-all hover:opacity-90"
-              style={{ backgroundColor: "#0B192C", fontWeight: 700 }}
+              className="w-full py-3.5 rounded-xl text-sm text-white transition-colors hover:opacity-90"
+              style={{ backgroundColor: "var(--ink)", fontWeight: 700 }}
             >
               Back to Marketplace
             </button>
             <button
               onClick={() => { setSubmitted(false); setStep(1); setRequestTitle(""); setCategory(""); setSpecs(""); setMinBudget(""); setMaxBudget(""); setUrgency(""); setReferenceImage(null); setVisibility("public"); }}
-              className="w-full py-3.5 rounded-xl text-sm border transition-all hover:bg-gray-50"
-              style={{ borderColor: "#E5E7EB", color: "#374151", fontWeight: 600 }}
+              className="w-full py-3.5 rounded-xl text-sm border transition-colors hover:bg-gray-50"
+              style={{ borderColor: "var(--line)", color: "var(--ink-2)", fontWeight: 600 }}
             >
               Post Another Request
             </button>
@@ -181,25 +181,25 @@ export function RequestProductPage() {
   }
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F8FAFC" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--canvas)" }}>
       {/* Page Header */}
-      <div className="border-b bg-white" style={{ borderColor: "#E5E7EB" }}>
+      <div className="border-b bg-white" style={{ borderColor: "var(--line)" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex items-center gap-4">
           <button
             onClick={() => navigate("/")}
             className="p-2 rounded-xl border transition-colors hover:bg-gray-50"
-            style={{ borderColor: "#E5E7EB" }}
+            style={{ borderColor: "var(--line)" }}
           >
-            <ArrowLeft className="w-5 h-5" style={{ color: "#374151" }} />
+            <ArrowLeft className="w-5 h-5" style={{ color: "var(--ink-2)" }} />
           </button>
           <div>
             <div className="flex items-center gap-2 mb-0.5">
-              <div className="px-2.5 py-1 rounded-lg text-xs" style={{ backgroundColor: "rgba(59,130,246,0.1)", color: "#3B82F6", fontWeight: 700 }}>
+              <div className="px-2.5 py-1 rounded-lg text-xs" style={{ backgroundColor: "var(--canvas)", color: "var(--ink-2)", fontWeight: 700 }}>
                 Request board
               </div>
             </div>
-            <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.5rem" }}>Request a Product</h1>
-            <p className="text-sm mt-0.5" style={{ color: "#8896AB" }}>
+            <h1 style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-20)" }}>Request a Product</h1>
+            <p className="text-sm mt-0.5" style={{ color: "var(--ink-3)" }}>
               Post what you need — let sellers come to you with offers.
             </p>
           </div>
@@ -207,14 +207,14 @@ export function RequestProductPage() {
       </div>
 
       {/* How it works mini banner */}
-      <div style={{ backgroundColor: "rgba(59,130,246,0.05)", borderBottom: "1px solid rgba(59,130,246,0.1)" }}>
+      <div style={{ backgroundColor: "rgba(59,130,246,0.05)", borderBottom: "1px solid var(--canvas)" }}>
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-6 overflow-x-auto">
-          {["You describe what you need", "Sellers send offers", "You pick the best one", "Escrow protects the deal"].map((step, i) => (
+          {["You describe what you need", "Sellers send offers", "You pick the best one", "The request closes"].map((step, i) => (
             <div key={step} className="flex items-center gap-2 shrink-0">
-              <div className="w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0" style={{ backgroundColor: "#3B82F6", fontSize: "0.6rem", fontWeight: 800 }}>
+              <div className="w-5 h-5 rounded-full flex items-center justify-center text-white shrink-0" style={{ backgroundColor: "var(--ink-2)", fontSize: "0.6rem", fontWeight: 800 }}>
                 {i + 1}
               </div>
-              <span className="text-xs whitespace-nowrap" style={{ color: "#374151", fontWeight: 500 }}>{step}</span>
+              <span className="text-xs whitespace-nowrap" style={{ color: "var(--ink-2)", fontWeight: 500 }}>{step}</span>
               {i < 3 && <ArrowRight className="w-3 h-3 shrink-0" style={{ color: "#CBD5E1" }} />}
             </div>
           ))}
@@ -232,20 +232,20 @@ export function RequestProductPage() {
               <div key={s.id} className="flex items-center flex-1">
                 <div className="flex flex-col items-center">
                   <div
-                    className="w-10 h-10 rounded-full flex items-center justify-center border-2 transition-all"
+                    className="w-10 h-10 rounded-full flex items-center justify-center border-2 transition-colors"
                     style={{
-                      borderColor: isCompleted || isActive ? "#3B82F6" : "#D1D5DB",
-                      backgroundColor: isCompleted ? "#3B82F6" : isActive ? "rgba(59,130,246,0.08)" : "#fff",
+                      borderColor: isCompleted || isActive ? "var(--ink-2)" : "var(--line-2)",
+                      backgroundColor: isCompleted ? "var(--ink-2)" : isActive ? "rgba(59,130,246,0.08)" : "#fff",
                     }}
                   >
-                    {isCompleted ? <Check className="w-5 h-5 text-white" /> : <Icon className="w-4 h-4" style={{ color: isActive ? "#3B82F6" : "#9CA3AF" }} />}
+                    {isCompleted ? <Check className="w-5 h-5 text-white" /> : <Icon className="w-4 h-4" style={{ color: isActive ? "var(--ink-2)" : "var(--ink-3)" }} />}
                   </div>
-                  <span className="text-xs mt-1.5 text-center hidden sm:block" style={{ color: isActive ? "#3B82F6" : "#9CA3AF", fontWeight: isActive ? 700 : 400 }}>
+                  <span className="text-xs mt-1.5 text-center hidden sm:block" style={{ color: isActive ? "var(--ink-2)" : "var(--ink-3)", fontWeight: isActive ? 700 : 400 }}>
                     {s.label}
                   </span>
                 </div>
                 {i < steps.length - 1 && (
-                  <div className="flex-1 h-0.5 mt-0 sm:-mt-5 mx-2" style={{ backgroundColor: step > s.id ? "#3B82F6" : "#E5E7EB" }} />
+                  <div className="flex-1 h-0.5 mt-0 sm:-mt-5 mx-2" style={{ backgroundColor: step > s.id ? "var(--ink-2)" : "var(--line)" }} />
                 )}
               </div>
             );
@@ -253,20 +253,20 @@ export function RequestProductPage() {
         </div>
 
         {/* Step Content */}
-        <div className="bg-white rounded-2xl border p-8" style={{ borderColor: "#E5E7EB" }}>
+        <div className="bg-white rounded-2xl border p-8" style={{ borderColor: "var(--line)" }}>
 
           {/* ── STEP 1: What You Need ── */}
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <h2 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.25rem" }}>What are you looking for?</h2>
-                <p className="text-sm mt-1" style={{ color: "#8896AB" }}>Be as specific as possible — detailed requests attract better offers.</p>
+                <h2 style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-16)" }}>What are you looking for?</h2>
+                <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>Be as specific as possible — detailed requests attract better offers.</p>
               </div>
 
               {/* Request Title */}
               <div>
-                <label className="block text-sm mb-1.5" style={{ color: "#374151", fontWeight: 600 }}>
-                  Item / Product Name <span style={{ color: "#EF4444" }}>*</span>
+                <label className="block text-sm mb-1.5" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Item / Product Name <span style={{ color: "var(--danger)" }}>*</span>
                 </label>
                 <input
                   type="text"
@@ -274,16 +274,16 @@ export function RequestProductPage() {
                   onChange={(e) => { setRequestTitle(e.target.value); setErrors((er) => ({ ...er, requestTitle: "" })); }}
                   placeholder='e.g. "Sony A7III Mirrorless Camera" or "Nike Air Jordan 1 Chicago Size 10"'
                   className="w-full px-4 py-3 rounded-xl border outline-none text-sm"
-                  style={{ borderColor: errors.requestTitle ? "#EF4444" : "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA" }}
+                  style={{ borderColor: errors.requestTitle ? "var(--danger)" : "var(--line)", color: "var(--ink)", backgroundColor: "var(--canvas)" }}
                   maxLength={100}
                 />
-                {errors.requestTitle && <p className="text-xs mt-1" style={{ color: "#EF4444" }}>{errors.requestTitle}</p>}
+                {errors.requestTitle && <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{errors.requestTitle}</p>}
               </div>
 
               {/* Category */}
               <div>
-                <label className="block text-sm mb-1.5" style={{ color: "#374151", fontWeight: 600 }}>
-                  Category <span style={{ color: "#EF4444" }}>*</span>
+                <label className="block text-sm mb-1.5" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Category <span style={{ color: "var(--danger)" }}>*</span>
                 </label>
                 <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
                   {categories.map((cat) => (
@@ -291,11 +291,11 @@ export function RequestProductPage() {
                       key={cat}
                       type="button"
                       onClick={() => { setCategory(cat); setErrors((er) => ({ ...er, category: "" })); }}
-                      className="px-3 py-2.5 rounded-xl border text-xs text-left transition-all"
+                      className="px-3 py-2.5 rounded-xl border text-xs text-left transition-colors"
                       style={{
-                        borderColor: category === cat ? "#3B82F6" : "#E5E7EB",
-                        backgroundColor: category === cat ? "rgba(59,130,246,0.08)" : "#FAFAFA",
-                        color: category === cat ? "#1D4ED8" : "#6B7280",
+                        borderColor: category === cat ? "var(--ink-2)" : "var(--line)",
+                        backgroundColor: category === cat ? "rgba(59,130,246,0.08)" : "var(--canvas)",
+                        color: category === cat ? "#1D4ED8" : "var(--ink-3)",
                         fontWeight: category === cat ? 700 : 400,
                       }}
                     >
@@ -303,13 +303,13 @@ export function RequestProductPage() {
                     </button>
                   ))}
                 </div>
-                {errors.category && <p className="text-xs mt-2" style={{ color: "#EF4444" }}>{errors.category}</p>}
+                {errors.category && <p className="text-xs mt-2" style={{ color: "var(--danger)" }}>{errors.category}</p>}
               </div>
 
               {/* Detailed Specs */}
               <div>
-                <label className="block text-sm mb-1.5" style={{ color: "#374151", fontWeight: 600 }}>
-                  Detailed Specifications <span style={{ color: "#EF4444" }}>*</span>
+                <label className="block text-sm mb-1.5" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Detailed Specifications <span style={{ color: "var(--danger)" }}>*</span>
                 </label>
                 <textarea
                   value={specs}
@@ -317,20 +317,20 @@ export function RequestProductPage() {
                   placeholder="Describe exactly what you need:&#10;• Specific model, version, or variant&#10;• Preferred condition (new, used, etc.)&#10;• Color, size, or compatibility requirements&#10;• Any must-have accessories or extras"
                   rows={6}
                   className="w-full px-4 py-3 rounded-xl border outline-none text-sm resize-none"
-                  style={{ borderColor: errors.specs ? "#EF4444" : "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA", lineHeight: 1.75 }}
+                  style={{ borderColor: errors.specs ? "var(--danger)" : "var(--line)", color: "var(--ink)", backgroundColor: "var(--canvas)", lineHeight: 1.75 }}
                   maxLength={1000}
                 />
                 <div className="flex items-center justify-between mt-1">
-                  {errors.specs ? <span className="text-xs" style={{ color: "#EF4444" }}>{errors.specs}</span> : <span />}
-                  <span className="text-xs" style={{ color: "#9CA3AF" }}>{specs.length}/1000</span>
+                  {errors.specs ? <span className="text-xs" style={{ color: "var(--danger)" }}>{errors.specs}</span> : <span />}
+                  <span className="text-xs" style={{ color: "var(--ink-3)" }}>{specs.length}/1000</span>
                 </div>
               </div>
 
               {/* Tip */}
-              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "rgba(59,130,246,0.06)", borderLeft: "3px solid #3B82F6" }}>
-                <Info className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#3B82F6" }} />
-                <p className="text-sm" style={{ color: "#374151", lineHeight: 1.65 }}>
-                  <strong>Pro tip:</strong> Requests with model numbers, condition preferences, and specific features receive <strong style={{ color: "#3B82F6" }}>4× more offers</strong> than vague ones.
+              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "var(--canvas)", borderLeft: "3px solid var(--ink-2)" }}>
+                <Info className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--ink-2)" }} />
+                <p className="text-sm" style={{ color: "var(--ink-2)", lineHeight: 1.65 }}>
+                  <strong>Tip:</strong> A request with the exact model, the condition you will accept and the extras you need is easier for a seller to answer with a real price.
                 </p>
               </div>
             </div>
@@ -340,14 +340,14 @@ export function RequestProductPage() {
           {step === 2 && (
             <div className="space-y-6">
               <div>
-                <h2 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.25rem" }}>Budget & Urgency</h2>
-                <p className="text-sm mt-1" style={{ color: "#8896AB" }}>Let sellers know how much you're willing to pay and how fast you need it.</p>
+                <h2 style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-16)" }}>Budget & Urgency</h2>
+                <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>Let sellers know how much you're willing to pay and how fast you need it.</p>
               </div>
 
               {/* Budget Range */}
               <div>
-                <label className="block text-sm mb-3" style={{ color: "#374151", fontWeight: 600 }}>
-                  Budget Range <span style={{ color: "#EF4444" }}>*</span>
+                <label className="block text-sm mb-3" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Budget Range <span style={{ color: "var(--danger)" }}>*</span>
                 </label>
                 <div className="flex items-center gap-3">
                   {/* Currency */}
@@ -355,7 +355,7 @@ export function RequestProductPage() {
                     value={currency}
                     onChange={(e) => setCurrency(e.target.value)}
                     className="px-3 py-3 rounded-xl border outline-none text-sm"
-                    style={{ borderColor: "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA", fontWeight: 600 }}
+                    style={{ borderColor: "var(--line)", color: "var(--ink)", backgroundColor: "var(--canvas)", fontWeight: 600 }}
                   >
                     {["USD", "EUR", "GBP", "AED", "SAR", "EGP"].map((c) => (
                       <option key={c} value={c}>{c}</option>
@@ -364,42 +364,42 @@ export function RequestProductPage() {
 
                   <div className="flex-1">
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "#9CA3AF" }}>Min</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "var(--ink-3)" }}>Min</span>
                       <input
                         type="number"
                         value={minBudget}
                         onChange={(e) => { setMinBudget(e.target.value); setErrors((er) => ({ ...er, minBudget: "" })); }}
                         placeholder="0"
                         className="w-full pl-10 pr-4 py-3 rounded-xl border outline-none text-sm"
-                        style={{ borderColor: errors.minBudget ? "#EF4444" : "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA" }}
+                        style={{ borderColor: errors.minBudget ? "var(--danger)" : "var(--line)", color: "var(--ink)", backgroundColor: "var(--canvas)" }}
                       />
                     </div>
-                    {errors.minBudget && <p className="text-xs mt-1" style={{ color: "#EF4444" }}>{errors.minBudget}</p>}
+                    {errors.minBudget && <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{errors.minBudget}</p>}
                   </div>
 
-                  <span className="text-sm" style={{ color: "#9CA3AF" }}>—</span>
+                  <span className="text-sm" style={{ color: "var(--ink-3)" }}>—</span>
 
                   <div className="flex-1">
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "#9CA3AF" }}>Max</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={{ color: "var(--ink-3)" }}>Max</span>
                       <input
                         type="number"
                         value={maxBudget}
                         onChange={(e) => { setMaxBudget(e.target.value); setErrors((er) => ({ ...er, maxBudget: "" })); }}
                         placeholder="0"
                         className="w-full pl-10 pr-4 py-3 rounded-xl border outline-none text-sm"
-                        style={{ borderColor: errors.maxBudget ? "#EF4444" : "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA" }}
+                        style={{ borderColor: errors.maxBudget ? "var(--danger)" : "var(--line)", color: "var(--ink)", backgroundColor: "var(--canvas)" }}
                       />
                     </div>
-                    {errors.maxBudget && <p className="text-xs mt-1" style={{ color: "#EF4444" }}>{errors.maxBudget}</p>}
+                    {errors.maxBudget && <p className="text-xs mt-1" style={{ color: "var(--danger)" }}>{errors.maxBudget}</p>}
                   </div>
                 </div>
 
                 {/* Budget Preview */}
                 {minBudget && maxBudget && Number(minBudget) < Number(maxBudget) && (
                   <div className="mt-3 px-4 py-2.5 rounded-xl flex items-center gap-2" style={{ backgroundColor: "rgba(16,185,129,0.08)" }}>
-                    <Check className="w-4 h-4" style={{ color: "#10B981" }} />
-                    <span className="text-sm" style={{ color: "#10B981", fontWeight: 600 }}>
+                    <Check className="w-4 h-4" style={{ color: "var(--ok)" }} />
+                    <span className="text-sm" style={{ color: "var(--ok)", fontWeight: 600 }}>
                       Budget: {currency} {Number(minBudget).toLocaleString()} – {Number(maxBudget).toLocaleString()}
                     </span>
                   </div>
@@ -408,8 +408,8 @@ export function RequestProductPage() {
 
               {/* Urgency */}
               <div>
-                <label className="block text-sm mb-3" style={{ color: "#374151", fontWeight: 600 }}>
-                  Urgency Level <span style={{ color: "#EF4444" }}>*</span>
+                <label className="block text-sm mb-3" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Urgency Level <span style={{ color: "var(--danger)" }}>*</span>
                 </label>
                 <div className="grid grid-cols-2 gap-3">
                   {urgencyOptions.map((opt) => (
@@ -417,15 +417,15 @@ export function RequestProductPage() {
                       key={opt.key}
                       type="button"
                       onClick={() => { setUrgency(opt.key); setErrors((er) => ({ ...er, urgency: "" })); }}
-                      className="flex items-start gap-3 px-4 py-4 rounded-xl border-2 text-left transition-all"
+                      className="flex items-start gap-3 px-4 py-4 rounded-xl border-2 text-left transition-colors"
                       style={{
-                        borderColor: urgency === opt.key ? opt.color : "#E5E7EB",
-                        backgroundColor: urgency === opt.key ? `${opt.color}10` : "#FAFAFA",
+                        borderColor: urgency === opt.key ? opt.color : "var(--line)",
+                        backgroundColor: urgency === opt.key ? `${opt.color}10` : "var(--canvas)",
                       }}
                     >
                       <div className="flex-1">
-                        <div className="text-sm mb-0.5" style={{ color: "#0B192C", fontWeight: 700 }}>{opt.label}</div>
-                        <div className="text-xs" style={{ color: "#8896AB" }}>{opt.desc}</div>
+                        <div className="text-sm mb-0.5" style={{ color: "var(--ink)", fontWeight: 700 }}>{opt.label}</div>
+                        <div className="text-xs" style={{ color: "var(--ink-3)" }}>{opt.desc}</div>
                       </div>
                       {urgency === opt.key && (
                         <div className="w-5 h-5 rounded-full flex items-center justify-center shrink-0" style={{ backgroundColor: opt.color }}>
@@ -435,7 +435,7 @@ export function RequestProductPage() {
                     </button>
                   ))}
                 </div>
-                {errors.urgency && <p className="text-xs mt-2" style={{ color: "#EF4444" }}>{errors.urgency}</p>}
+                {errors.urgency && <p className="text-xs mt-2" style={{ color: "var(--danger)" }}>{errors.urgency}</p>}
               </div>
             </div>
           )}
@@ -444,16 +444,16 @@ export function RequestProductPage() {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.25rem" }}>Reference Image & Visibility</h2>
-                <p className="text-sm mt-1" style={{ color: "#8896AB" }}>
+                <h2 style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-16)" }}>Reference Image & Visibility</h2>
+                <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>
                   Attach a reference photo and decide who can see your request.
                 </p>
               </div>
 
               {/* Reference Image Upload */}
               <div>
-                <label className="block text-sm mb-1.5" style={{ color: "#374151", fontWeight: 600 }}>
-                  Reference Image <span className="text-xs" style={{ color: "#9CA3AF", fontWeight: 400 }}>(Optional — helps sellers understand exactly what you mean)</span>
+                <label className="block text-sm mb-1.5" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
+                  Reference Image <span className="text-xs" style={{ color: "var(--ink-3)", fontWeight: 400 }}>(Optional — helps sellers understand exactly what you mean)</span>
                 </label>
 
                 {!referenceImage ? (
@@ -462,10 +462,10 @@ export function RequestProductPage() {
                     onDragLeave={onDragLeave}
                     onDrop={onDrop}
                     onClick={() => fileRef.current?.click()}
-                    className="rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-all"
+                    className="rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition-colors"
                     style={{
-                      borderColor: dragging ? "#3B82F6" : "#D1D5DB",
-                      backgroundColor: dragging ? "rgba(59,130,246,0.04)" : "#FAFAFA",
+                      borderColor: dragging ? "var(--ink-2)" : "var(--line-2)",
+                      backgroundColor: dragging ? "rgba(59,130,246,0.04)" : "var(--canvas)",
                     }}
                   >
                     <input
@@ -475,18 +475,18 @@ export function RequestProductPage() {
                       className="hidden"
                       onChange={(e) => { const f = e.target.files?.[0]; if (f) handleImageDrop(f); }}
                     />
-                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "#F1F5F9" }}>
-                      <FileImage className="w-7 h-7" style={{ color: "#9CA3AF" }} />
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4" style={{ backgroundColor: "var(--canvas)" }}>
+                      <FileImage className="w-7 h-7" style={{ color: "var(--ink-3)" }} />
                     </div>
-                    <div className="text-sm mb-1" style={{ color: "#0B192C", fontWeight: 700 }}>
+                    <div className="text-sm mb-1" style={{ color: "var(--ink)", fontWeight: 700 }}>
                       Upload a reference photo
                     </div>
-                    <div className="text-xs" style={{ color: "#9CA3AF" }}>
-                      Drag & drop or <span style={{ color: "#3B82F6", fontWeight: 600 }}>browse</span> · Any image format
+                    <div className="text-xs" style={{ color: "var(--ink-3)" }}>
+                      Drag & drop or <span style={{ color: "var(--ink-2)", fontWeight: 600 }}>browse</span> · Any image format
                     </div>
                   </div>
                 ) : (
-                  <div className="relative rounded-2xl overflow-hidden border" style={{ borderColor: "#E5E7EB" }}>
+                  <div className="relative rounded-2xl overflow-hidden border" style={{ borderColor: "var(--line)" }}>
                     <img src={referenceImage.preview} alt="Reference" className="w-full object-cover" style={{ maxHeight: "280px" }} />
                     <button
                       onClick={() => setReferenceImage(null)}
@@ -495,7 +495,7 @@ export function RequestProductPage() {
                     >
                       <X className="w-4 h-4" />
                     </button>
-                    <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg text-xs text-white" style={{ backgroundColor: "rgba(0,0,0,0.6)" }}>
+                    <div className="absolute bottom-3 left-3 px-3 py-1 rounded-lg text-xs text-white" style={{ backgroundColor: "rgba(14,27,51,0.72)" }}>
                       Reference Photo
                     </div>
                   </div>
@@ -504,7 +504,7 @@ export function RequestProductPage() {
 
               {/* Visibility Toggle */}
               <div>
-                <label className="block text-sm mb-3" style={{ color: "#374151", fontWeight: 600 }}>
+                <label className="block text-sm mb-3" style={{ color: "var(--ink-2)", fontWeight: 600 }}>
                   Request Visibility
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -512,12 +512,12 @@ export function RequestProductPage() {
                     {
                       key: "public" as const,
                       icon: Globe,
-                      iconColor: "#3B82F6",
+                      iconColor: "var(--ink-2)",
                       label: "Public",
                       desc: "Any signed-in seller can see your request and send you an offer.",
                       badge: "Always on",
-                      badgeBg: "rgba(59,130,246,0.1)",
-                      badgeColor: "#3B82F6",
+                      badgeBg: "var(--canvas)",
+                      badgeColor: "var(--ink-2)",
                     },
                   ].map((opt) => {
                     const Icon = opt.icon;
@@ -527,33 +527,33 @@ export function RequestProductPage() {
                         key={opt.key}
                         type="button"
                         onClick={() => setVisibility(opt.key)}
-                        className="flex flex-col gap-3 p-5 rounded-xl border-2 text-left transition-all"
+                        className="flex flex-col gap-3 p-5 rounded-xl border-2 text-left transition-colors"
                         style={{
-                          borderColor: isActive ? opt.iconColor : "#E5E7EB",
-                          backgroundColor: isActive ? `${opt.iconColor}08` : "#FAFAFA",
+                          borderColor: isActive ? opt.iconColor : "var(--line)",
+                          backgroundColor: isActive ? `${opt.iconColor}08` : "var(--canvas)",
                         }}
                       >
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <Icon className="w-5 h-5" style={{ color: opt.iconColor }} />
-                            <span className="text-sm" style={{ color: "#0B192C", fontWeight: 700 }}>{opt.label}</span>
+                            <span className="text-sm" style={{ color: "var(--ink)", fontWeight: 700 }}>{opt.label}</span>
                           </div>
                           <span className="text-xs px-2 py-0.5 rounded-md" style={{ backgroundColor: opt.badgeBg, color: opt.badgeColor, fontWeight: 600 }}>
                             {opt.badge}
                           </span>
                         </div>
-                        <p className="text-xs" style={{ color: "#6B7280", lineHeight: 1.7 }}>{opt.desc}</p>
+                        <p className="text-xs" style={{ color: "var(--ink-3)", lineHeight: 1.7 }}>{opt.desc}</p>
                         <div className="flex items-center gap-2">
                           <div
-                            className="w-4 h-4 rounded-full border-2 flex items-center justify-center transition-all"
+                            className="w-4 h-4 rounded-full border-2 flex items-center justify-center transition-colors"
                             style={{
-                              borderColor: isActive ? opt.iconColor : "#D1D5DB",
+                              borderColor: isActive ? opt.iconColor : "var(--line-2)",
                               backgroundColor: isActive ? opt.iconColor : "transparent",
                             }}
                           >
                             {isActive && <Check className="w-2.5 h-2.5 text-white" />}
                           </div>
-                          <span className="text-xs" style={{ color: isActive ? opt.iconColor : "#9CA3AF", fontWeight: 600 }}>
+                          <span className="text-xs" style={{ color: isActive ? opt.iconColor : "var(--ink-3)", fontWeight: 600 }}>
                             {isActive ? "Selected" : "Select"}
                           </span>
                         </div>
@@ -564,9 +564,9 @@ export function RequestProductPage() {
               </div>
 
               {/* Privacy Note */}
-              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "rgba(11,25,44,0.04)", borderLeft: "3px solid #8896AB" }}>
-                <Lock className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#8896AB" }} />
-                <p className="text-sm" style={{ color: "#6B7280", lineHeight: 1.65 }}>
+              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "rgba(11,25,44,0.04)", borderLeft: "3px solid var(--ink-3)" }}>
+                <Lock className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--ink-3)" }} />
+                <p className="text-sm" style={{ color: "var(--ink-3)", lineHeight: 1.65 }}>
                   Your personal contact information is <strong>never shared</strong> with sellers. All communication happens through Mazadly's secure messaging system.
                 </p>
               </div>
@@ -577,16 +577,16 @@ export function RequestProductPage() {
           {step === 4 && (
             <div className="space-y-6">
               <div>
-                <h2 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.25rem" }}>Review Your Request</h2>
-                <p className="text-sm mt-1" style={{ color: "#8896AB" }}>Double-check everything before posting.</p>
+                <h2 style={{ color: "var(--ink)", fontWeight: 800, fontSize: "var(--t-16)" }}>Review Your Request</h2>
+                <p className="text-sm mt-1" style={{ color: "var(--ink-3)" }}>Double-check everything before posting.</p>
               </div>
 
-              <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "#E5E7EB" }}>
+              <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "var(--line)" }}>
                 {/* Reference image or placeholder */}
                 {referenceImage ? (
                   <img src={referenceImage.preview} alt="Reference" className="w-full object-cover" style={{ height: "160px" }} />
                 ) : (
-                  <div className="w-full flex items-center justify-center" style={{ height: "80px", backgroundColor: "rgba(59,130,246,0.06)" }}>
+                  <div className="w-full flex items-center justify-center" style={{ height: "80px", backgroundColor: "var(--canvas)" }}>
                     <Search className="w-8 h-8" style={{ color: "#93C5FD" }} />
                   </div>
                 )}
@@ -595,8 +595,8 @@ export function RequestProductPage() {
                   {/* Header */}
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="text-xs mb-1" style={{ color: "#8896AB" }}>{category}</div>
-                      <h3 style={{ color: "#0B192C", fontWeight: 700, fontSize: "1.1rem" }}>{requestTitle}</h3>
+                      <div className="text-xs mb-1" style={{ color: "var(--ink-3)" }}>{category}</div>
+                      <h3 style={{ color: "var(--ink)", fontWeight: 700, fontSize: "var(--t-16)" }}>{requestTitle}</h3>
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {selectedUrgency && (
@@ -604,7 +604,7 @@ export function RequestProductPage() {
                           {selectedUrgency.icon} {selectedUrgency.label}
                         </span>
                       )}
-                      <span className="flex items-center gap-1 text-xs" style={{ color: visibility === "public" ? "#3B82F6" : "#10B981", fontWeight: 600 }}>
+                      <span className="flex items-center gap-1 text-xs" style={{ color: visibility === "public" ? "var(--ink-2)" : "var(--ok)", fontWeight: 600 }}>
                         <Globe className="w-3 h-3" />
                         Public
                       </span>
@@ -612,22 +612,22 @@ export function RequestProductPage() {
                   </div>
 
                   {/* Specs */}
-                  <p className="text-sm" style={{ color: "#6B7280", lineHeight: 1.7 }}>{specs}</p>
+                  <p className="text-sm" style={{ color: "var(--ink-3)", lineHeight: 1.7 }}>{specs}</p>
 
                   {/* Budget */}
-                  <div className="flex items-center gap-2 py-3 px-4 rounded-xl" style={{ backgroundColor: "#F8FAFC" }}>
-                    <Tag className="w-4 h-4" style={{ color: "#10B981" }} />
-                    <span className="text-sm" style={{ color: "#10B981", fontWeight: 700 }}>
+                  <div className="flex items-center gap-2 py-3 px-4 rounded-xl" style={{ backgroundColor: "var(--canvas)" }}>
+                    <Tag className="w-4 h-4" style={{ color: "var(--ok)" }} />
+                    <span className="text-sm" style={{ color: "var(--ok)", fontWeight: 700 }}>
                       Budget: {currency} {Number(minBudget).toLocaleString()} – {Number(maxBudget).toLocaleString()}
                     </span>
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "rgba(245,158,11,0.06)", borderLeft: "3px solid #F59E0B" }}>
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "#F59E0B" }} />
-                <p className="text-sm" style={{ color: "#374151", lineHeight: 1.65 }}>
-                  By posting, you confirm this is a genuine purchase request. Abusing the request system violates Mazadly's <span style={{ color: "#3B82F6" }}>Buyer Terms</span>.
+              <div className="rounded-xl p-4 flex gap-3" style={{ backgroundColor: "rgba(245,158,11,0.06)", borderLeft: "3px solid var(--accent)" }}>
+                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: "var(--accent)" }} />
+                <p className="text-sm" style={{ color: "var(--ink-2)", lineHeight: 1.65 }}>
+                  By posting, you confirm this is a genuine purchase request. Abusing the request system violates Mazadly's <span style={{ color: "var(--ink-2)" }}>Buyer Terms</span>.
                 </p>
               </div>
             </div>
@@ -635,18 +635,18 @@ export function RequestProductPage() {
 
           {/* Submit Error */}
           {submitError && (
-            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "#FEF2F2", color: "#DC2626" }}>
+            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
               <AlertCircle className="w-4 h-4 shrink-0" />
               {submitError}
             </div>
           )}
 
           {/* Navigation */}
-          <div className="flex items-center justify-between mt-8 pt-6 border-t" style={{ borderColor: "#F3F4F6" }}>
+          <div className="flex items-center justify-between mt-8 pt-6 border-t" style={{ borderColor: "var(--canvas)" }}>
             <button
               onClick={step === 1 ? () => navigate("/") : handleBack}
               className="flex items-center gap-2 px-5 py-3 rounded-xl text-sm border transition-colors hover:bg-gray-50"
-              style={{ borderColor: "#E5E7EB", color: "#374151", fontWeight: 600 }}
+              style={{ borderColor: "var(--line)", color: "var(--ink-2)", fontWeight: 600 }}
             >
               <ArrowLeft className="w-4 h-4" />
               {step === 1 ? "Cancel" : "Back"}
@@ -655,8 +655,8 @@ export function RequestProductPage() {
             {step < 4 ? (
               <button
                 onClick={handleNext}
-                className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm text-white transition-all hover:opacity-90"
-                style={{ backgroundColor: "#3B82F6", fontWeight: 700 }}
+                className="flex items-center gap-2 px-6 py-3 rounded-xl text-sm text-white transition-colors hover:opacity-90"
+                style={{ backgroundColor: "var(--ink-2)", fontWeight: 700 }}
               >
                 Continue
                 <ArrowRight className="w-4 h-4" />
@@ -665,8 +665,8 @@ export function RequestProductPage() {
               <button
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm transition-all hover:opacity-90 disabled:opacity-70"
-                style={{ backgroundColor: "#3B82F6", color: "#ffffff", fontWeight: 700 }}
+                className="flex items-center gap-2 px-8 py-3 rounded-xl text-sm transition-colors hover:opacity-90 disabled:opacity-70"
+                style={{ backgroundColor: "var(--ink-2)", color: "var(--paper)", fontWeight: 700 }}
               >
                 <Search className="w-4 h-4" />
                 {isSubmitting ? "Posting..." : "Post Request"}

@@ -61,13 +61,13 @@ async function adminUpdate(endpoint: string, body: object, token: string) {
 
 function StatCard({ label, value, icon: Icon, color }: { label: string; value: number; icon: React.ElementType; color: string }) {
   return (
-    <div className="bg-white rounded-2xl border p-6 flex items-center gap-4" style={{ borderColor: "#E5E7EB" }}>
+    <div className="bg-white rounded-2xl border p-6 flex items-center gap-4" style={{ borderColor: "var(--line)" }}>
       <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: color + "15" }}>
         <Icon className="w-6 h-6" style={{ color }} />
       </div>
       <div>
-        <div className="text-2xl font-bold" style={{ color: "#0B192C" }}>{value}</div>
-        <div className="text-sm" style={{ color: "#8896AB" }}>{label}</div>
+        <div className="text-2xl font-bold" style={{ color: "var(--ink)" }}>{value}</div>
+        <div className="text-sm" style={{ color: "var(--ink-3)" }}>{label}</div>
       </div>
     </div>
   );
@@ -80,15 +80,15 @@ function ConfirmDialog({ msg, onConfirm, onCancel }: { msg: string; onConfirm: (
     <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ backgroundColor: "rgba(0,0,0,0.5)" }}>
       <div className="bg-white rounded-2xl p-6 w-80 shadow-xl">
         <div className="flex items-center gap-3 mb-4">
-          <AlertCircle className="w-6 h-6" style={{ color: "#DC2626" }} />
-          <h3 className="font-bold" style={{ color: "#0B192C" }}>Confirm Delete</h3>
+          <AlertCircle className="w-6 h-6" style={{ color: "var(--danger)" }} />
+          <h3 className="font-bold" style={{ color: "var(--ink)" }}>Confirm Delete</h3>
         </div>
-        <p className="text-sm mb-6" style={{ color: "#8896AB" }}>{msg}</p>
+        <p className="text-sm mb-6" style={{ color: "var(--ink-3)" }}>{msg}</p>
         <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-2 rounded-xl border text-sm font-semibold" style={{ borderColor: "#E5E7EB", color: "#8896AB" }}>
+          <button onClick={onCancel} className="flex-1 py-2 rounded-xl border text-sm font-semibold" style={{ borderColor: "var(--line)", color: "var(--ink-3)" }}>
             Cancel
           </button>
-          <button onClick={onConfirm} className="flex-1 py-2 rounded-xl text-sm font-semibold text-white" style={{ backgroundColor: "#DC2626" }}>
+          <button onClick={onConfirm} className="flex-1 py-2 rounded-xl text-sm font-semibold text-white" style={{ backgroundColor: "var(--danger)" }}>
             Delete
           </button>
         </div>
@@ -109,11 +109,11 @@ function StatsTab({ token }: { token: string }) {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      <StatCard label="Total Ads" value={data.totalAds} icon={Package} color="#3B82F6" />
-      <StatCard label="Active Ads" value={data.activeAds} icon={TrendingUp} color="#10B981" />
-      <StatCard label="Total Bids" value={data.totalBids} icon={Gavel} color="#F59E0B" />
-      <StatCard label="Requests" value={data.totalRequests} icon={FileText} color="#8B5CF6" />
-      <StatCard label="Users" value={data.totalUsers} icon={Users} color="#0B192C" />
+      <StatCard label="Total Ads" value={data.totalAds} icon={Package} color="var(--ink-2)" />
+      <StatCard label="Active Ads" value={data.activeAds} icon={TrendingUp} color="var(--ok)" />
+      <StatCard label="Total Bids" value={data.totalBids} icon={Gavel} color="var(--accent)" />
+      <StatCard label="Requests" value={data.totalRequests} icon={FileText} color="var(--ink-2)" />
+      <StatCard label="Users" value={data.totalUsers} icon={Users} color="var(--ink)" />
     </div>
   );
 }
@@ -153,7 +153,7 @@ function AdsTab({ token }: { token: string }) {
   return (
     <div>
       {actionError && (
-        <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "#FEF2F2", color: "#DC2626" }}>
+        <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
           {actionError}
         </div>
       )}
@@ -164,24 +164,24 @@ function AdsTab({ token }: { token: string }) {
           onCancel={() => setConfirm(null)}
         />
       )}
-      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "#E5E7EB" }}>
+      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
           <thead style={{ backgroundColor: "#F9FAFB" }}>
             <tr>
               {["Title", "Category", "Type", "Status", "Seller", "Created", "Actions"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "#8896AB" }}>{h}</th>
+                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {(ads || []).map((ad) => (
-              <tr key={ad._id} className="border-t" style={{ borderColor: "#F3F4F6" }}>
-                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "#0B192C" }}>{ad.title}</td>
-                <td className="px-4 py-3" style={{ color: "#8896AB" }}>{ad.category}</td>
+              <tr key={ad._id} className="border-t" style={{ borderColor: "var(--canvas)" }}>
+                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "var(--ink)" }}>{ad.title}</td>
+                <td className="px-4 py-3" style={{ color: "var(--ink-3)" }}>{ad.category}</td>
                 <td className="px-4 py-3">
                   <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
                     backgroundColor: ad.listingType === "auction" ? "#FEF3C7" : "#EFF6FF",
-                    color: ad.listingType === "auction" ? "#D97706" : "#2563EB",
+                    color: ad.listingType === "auction" ? "#D97706" : "var(--ink-2)",
                   }}>{ad.listingType}</span>
                 </td>
                 <td className="px-4 py-3">
@@ -191,7 +191,7 @@ function AdsTab({ token }: { token: string }) {
                         value={editStatus}
                         onChange={(e) => setEditStatus(e.target.value)}
                         className="text-xs border rounded-lg px-2 py-1 outline-none"
-                        style={{ borderColor: "#E5E7EB" }}
+                        style={{ borderColor: "var(--line)" }}
                       >
                         <option value="active">active</option>
                         <option value="sold">sold</option>
@@ -202,25 +202,25 @@ function AdsTab({ token }: { token: string }) {
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: ad.status === "active" ? "#ECFDF5" : "#F3F4F6",
-                      color: ad.status === "active" ? "#059669" : "#8896AB",
+                      backgroundColor: ad.status === "active" ? "#ECFDF5" : "var(--canvas)",
+                      color: ad.status === "active" ? "var(--ok)" : "var(--ink-3)",
                     }}>{ad.status}</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{ad.sellerName}</td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{new Date(ad.createdAt).toLocaleDateString()}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{ad.sellerName}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{new Date(ad.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => { setEditId(ad._id); setEditStatus(ad.status); }}
                       className="p-1.5 rounded-lg hover:bg-gray-100"
                       title="Edit status"
-                    ><Edit className="w-4 h-4" style={{ color: "#3B82F6" }} /></button>
+                    ><Edit className="w-4 h-4" style={{ color: "var(--ink-2)" }} /></button>
                     <button
                       onClick={() => setConfirm(ad._id)}
                       className="p-1.5 rounded-lg hover:bg-red-50"
                       title="Delete"
-                    ><Trash2 className="w-4 h-4" style={{ color: "#DC2626" }} /></button>
+                    ><Trash2 className="w-4 h-4" style={{ color: "var(--danger)" }} /></button>
                   </div>
                 </td>
               </tr>
@@ -261,27 +261,27 @@ function BidsTab({ token }: { token: string }) {
           onCancel={() => setConfirm(null)}
         />
       )}
-      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "#E5E7EB" }}>
+      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
           <thead style={{ backgroundColor: "#F9FAFB" }}>
             <tr>
               {["Ad Title", "Bidder", "Amount", "Date", "Actions"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "#8896AB" }}>{h}</th>
+                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {(bids || []).map((bid) => (
-              <tr key={bid._id} className="border-t" style={{ borderColor: "#F3F4F6" }}>
-                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "#0B192C" }}>
+              <tr key={bid._id} className="border-t" style={{ borderColor: "var(--canvas)" }}>
+                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "var(--ink)" }}>
                   {bid.ad?.title || "Deleted Ad"}
                 </td>
-                <td className="px-4 py-3" style={{ color: "#8896AB" }}>{bid.bidderName}</td>
-                <td className="px-4 py-3 font-semibold" style={{ color: "#059669" }}>${bid.amount}</td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{new Date(bid.createdAt).toLocaleDateString()}</td>
+                <td className="px-4 py-3" style={{ color: "var(--ink-3)" }}>{bid.bidderName}</td>
+                <td className="px-4 py-3 font-semibold" style={{ color: "var(--ok)" }}>${bid.amount}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{new Date(bid.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
                   <button onClick={() => setConfirm(bid._id)} className="p-1.5 rounded-lg hover:bg-red-50">
-                    <Trash2 className="w-4 h-4" style={{ color: "#DC2626" }} />
+                    <Trash2 className="w-4 h-4" style={{ color: "var(--danger)" }} />
                   </button>
                 </td>
               </tr>
@@ -321,25 +321,25 @@ function RequestsTab({ token }: { token: string }) {
           onCancel={() => setConfirm(null)}
         />
       )}
-      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "#E5E7EB" }}>
+      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
           <thead style={{ backgroundColor: "#F9FAFB" }}>
             <tr>
               {["Title", "Category", "Budget", "Status", "Date", "Actions"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "#8896AB" }}>{h}</th>
+                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {(requests || []).map((req) => (
-              <tr key={req._id} className="border-t" style={{ borderColor: "#F3F4F6" }}>
-                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "#0B192C" }}>{req.title}</td>
-                <td className="px-4 py-3" style={{ color: "#8896AB" }}>{req.category}</td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>${req.minBudget}–${req.maxBudget}</td>
+              <tr key={req._id} className="border-t" style={{ borderColor: "var(--canvas)" }}>
+                <td className="px-4 py-3 max-w-[160px] truncate font-medium" style={{ color: "var(--ink)" }}>{req.title}</td>
+                <td className="px-4 py-3" style={{ color: "var(--ink-3)" }}>{req.category}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>${req.minBudget}–${req.maxBudget}</td>
                 <td className="px-4 py-3">
                   {editId === req._id ? (
                     <div className="flex items-center gap-2">
-                      <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)} className="text-xs border rounded-lg px-2 py-1 outline-none" style={{ borderColor: "#E5E7EB" }}>
+                      <select value={editStatus} onChange={(e) => setEditStatus(e.target.value)} className="text-xs border rounded-lg px-2 py-1 outline-none" style={{ borderColor: "var(--line)" }}>
                         <option value="active">active</option>
                         <option value="fulfilled">fulfilled</option>
                         <option value="closed">closed</option>
@@ -349,19 +349,19 @@ function RequestsTab({ token }: { token: string }) {
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: req.status === "active" ? "#ECFDF5" : "#F3F4F6",
-                      color: req.status === "active" ? "#059669" : "#8896AB",
+                      backgroundColor: req.status === "active" ? "#ECFDF5" : "var(--canvas)",
+                      color: req.status === "active" ? "var(--ok)" : "var(--ink-3)",
                     }}>{req.status}</span>
                   )}
                 </td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{new Date(req.createdAt).toLocaleDateString()}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{new Date(req.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <button onClick={() => { setEditId(req._id); setEditStatus(req.status); }} className="p-1.5 rounded-lg hover:bg-gray-100">
-                      <Edit className="w-4 h-4" style={{ color: "#3B82F6" }} />
+                      <Edit className="w-4 h-4" style={{ color: "var(--ink-2)" }} />
                     </button>
                     <button onClick={() => setConfirm(req._id)} className="p-1.5 rounded-lg hover:bg-red-50">
-                      <Trash2 className="w-4 h-4" style={{ color: "#DC2626" }} />
+                      <Trash2 className="w-4 h-4" style={{ color: "var(--danger)" }} />
                     </button>
                   </div>
                 </td>
@@ -402,26 +402,26 @@ function UsersTab({ token, currentUserId }: { token: string; currentUserId: stri
           onCancel={() => setConfirm(null)}
         />
       )}
-      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "#E5E7EB" }}>
+      <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
           <thead style={{ backgroundColor: "#F9FAFB" }}>
             <tr>
               {["Name", "Email", "Role", "Status", "Joined", "Actions"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "#8896AB" }}>{h}</th>
+                <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {(users || []).map((u) => (
-              <tr key={u._id} className="border-t" style={{ borderColor: "#F3F4F6" }}>
-                <td className="px-4 py-3 font-medium" style={{ color: "#0B192C" }}>
+              <tr key={u._id} className="border-t" style={{ borderColor: "var(--canvas)" }}>
+                <td className="px-4 py-3 font-medium" style={{ color: "var(--ink)" }}>
                   {u.name} {u._id === currentUserId && <span className="text-xs text-blue-500">(you)</span>}
                 </td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{u.email}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{u.email}</td>
                 <td className="px-4 py-3">
                   {editId === u._id ? (
                     <div className="flex items-center gap-2">
-                      <select value={editRole} onChange={(e) => setEditRole(e.target.value as "user" | "admin")} className="text-xs border rounded-lg px-2 py-1 outline-none" style={{ borderColor: "#E5E7EB" }}>
+                      <select value={editRole} onChange={(e) => setEditRole(e.target.value as "user" | "admin")} className="text-xs border rounded-lg px-2 py-1 outline-none" style={{ borderColor: "var(--line)" }}>
                         <option value="user">user</option>
                         <option value="admin">admin</option>
                       </select>
@@ -430,26 +430,26 @@ function UsersTab({ token, currentUserId }: { token: string; currentUserId: stri
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: u.role === "admin" ? "#EFF6FF" : "#F3F4F6",
-                      color: u.role === "admin" ? "#2563EB" : "#8896AB",
+                      backgroundColor: u.role === "admin" ? "#EFF6FF" : "var(--canvas)",
+                      color: u.role === "admin" ? "var(--ink-2)" : "var(--ink-3)",
                     }}>{u.role}</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
                   <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
                     backgroundColor: u.isActive ? "#ECFDF5" : "#FEF2F2",
-                    color: u.isActive ? "#059669" : "#DC2626",
+                    color: u.isActive ? "var(--ok)" : "var(--danger)",
                   }}>{u.isActive ? "active" : "inactive"}</span>
                 </td>
-                <td className="px-4 py-3 text-xs" style={{ color: "#8896AB" }}>{new Date(u.createdAt).toLocaleDateString()}</td>
+                <td className="px-4 py-3 text-xs" style={{ color: "var(--ink-3)" }}>{new Date(u.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
                   <div className="flex items-center gap-2">
                     <button onClick={() => { setEditId(u._id); setEditRole(u.role); }} className="p-1.5 rounded-lg hover:bg-gray-100">
-                      <Edit className="w-4 h-4" style={{ color: "#3B82F6" }} />
+                      <Edit className="w-4 h-4" style={{ color: "var(--ink-2)" }} />
                     </button>
                     {u._id !== currentUserId && (
                       <button onClick={() => setConfirm(u._id)} className="p-1.5 rounded-lg hover:bg-red-50">
-                        <Trash2 className="w-4 h-4" style={{ color: "#DC2626" }} />
+                        <Trash2 className="w-4 h-4" style={{ color: "var(--danger)" }} />
                       </button>
                     )}
                   </div>
@@ -488,7 +488,7 @@ export function AdminPanelPage() {
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#F9FAFB" }}>
       {/* Header */}
-      <div style={{ backgroundColor: "#0B192C" }} className="px-4 sm:px-6 lg:px-8 py-6">
+      <div style={{ backgroundColor: "var(--ink)" }} className="px-4 sm:px-6 lg:px-8 py-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button onClick={() => navigate("/")} className="p-2 rounded-lg text-gray-400 hover:text-white transition-colors">
@@ -498,14 +498,14 @@ export function AdminPanelPage() {
               <img src="/assets/logo.jpeg" alt="Mazadly Logo" className="h-8 w-auto" />
               <div>
                 <div className="text-white font-bold">Admin Panel</div>
-                <div className="text-xs" style={{ color: "#8896AB" }}>Mazadly Control Center</div>
+                <div className="text-xs" style={{ color: "var(--ink-3)" }}>Mazadly Control Center</div>
               </div>
             </div>
           </div>
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
               <div className="text-white text-sm font-semibold">{user.name}</div>
-              <div className="text-xs" style={{ color: "#F59E0B" }}>Administrator</div>
+              <div className="text-xs" style={{ color: "var(--accent)" }}>Administrator</div>
             </div>
           </div>
         </div>
@@ -518,12 +518,12 @@ export function AdminPanelPage() {
             <button
               key={id}
               onClick={() => setActiveTab(id)}
-              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-all"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors"
               style={{
-                backgroundColor: activeTab === id ? "#0B192C" : "white",
-                color: activeTab === id ? "white" : "#8896AB",
+                backgroundColor: activeTab === id ? "var(--ink)" : "white",
+                color: activeTab === id ? "white" : "var(--ink-3)",
                 border: "1px solid",
-                borderColor: activeTab === id ? "#0B192C" : "#E5E7EB",
+                borderColor: activeTab === id ? "var(--ink)" : "var(--line)",
               }}
             >
               <Icon className="w-4 h-4" />
@@ -533,7 +533,7 @@ export function AdminPanelPage() {
           <button
             onClick={() => window.location.reload()}
             className="ml-auto p-2.5 rounded-xl border transition-colors hover:bg-gray-100"
-            style={{ borderColor: "#E5E7EB", color: "#8896AB" }}
+            style={{ borderColor: "var(--line)", color: "var(--ink-3)" }}
             title="Refresh"
           >
             <RefreshCw className="w-4 h-4" />
