@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../../../shared/context/AuthContext";
 
@@ -7,102 +7,114 @@ export function SignInPage() {
   const { login, authLoading } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = (location.state as { from?: string })?.from || "/";
+  const from = (location.state as { from?: string } | null)?.from;
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
     setError("");
     try {
       await login(form.email, form.password);
-      navigate(from === "/" ? "/home" : from, { replace: true });
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Login failed");
+      navigate(from || "/", { replace: true });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed.");
     }
   };
 
   return (
-    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md">
-        {/* Logo */}
-        <div className="flex justify-center mb-8">
-          <img src="/assets/logo.jpeg" alt="Mazadly Logo" className="h-16 w-auto" />
+    <div className="mz-section">
+      <div style={{ maxWidth: 420, margin: "0 auto" }}>
+        <div className="mz-stack-2" style={{ marginBottom: "var(--s5)" }}>
+          <h1 className="mz-h1">Sign in</h1>
+          <p className="mz-small">
+            {from ? "Sign in to continue where you left off." : "Sign in to bid, sell or post a request."}
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border p-8" style={{ borderColor: "#E5E7EB" }}>
-          <h1 className="text-2xl mb-1" style={{ color: "#0B192C", fontWeight: 800 }}>
-            Welcome back
-          </h1>
-          <p className="text-sm mb-6" style={{ color: "#8896AB" }}>
-            Sign in to your Mazadly account
-          </p>
-
+        <div className="mz-panel" style={{ padding: "var(--s5)" }}>
           {error && (
-            <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "#FEF2F2", color: "#DC2626" }}>
+            <div className="mz-error" style={{ marginBottom: "var(--s4)" }}>
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            <div>
-              <label className="block text-sm font-semibold mb-1" style={{ color: "#0B192C" }}>
+          <form onSubmit={handleSubmit}>
+            <div className="mz-field">
+              <label className="mz-label" htmlFor="email">
                 Email
               </label>
               <input
+                id="email"
+                className="mz-input"
                 type="email"
+                autoComplete="email"
                 required
                 value={form.email}
-                onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+                onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))}
                 placeholder="you@example.com"
-                className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
-                style={{ borderColor: "#E5E7EB", color: "#0B192C" }}
               />
             </div>
 
-            <div>
-              <label className="block text-sm font-semibold mb-1" style={{ color: "#0B192C" }}>
+            <div className="mz-field">
+              <label className="mz-label" htmlFor="password">
                 Password
               </label>
-              <div className="relative">
+              <div style={{ position: "relative" }}>
                 <input
+                  id="password"
+                  className="mz-input"
+                  style={{ paddingRight: 40 }}
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   value={form.password}
-                  onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
-                  placeholder="••••••••"
-                  className="w-full px-4 py-3 rounded-xl border text-sm outline-none pr-10"
-                  style={{ borderColor: "#E5E7EB", color: "#0B192C" }}
+                  onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))}
+                  placeholder="Your password"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400"
+                  onClick={() => setShowPassword((shown) => !shown)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  style={{
+                    position: "absolute",
+                    right: 10,
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    background: "none",
+                    border: 0,
+                    color: "var(--ink-3)",
+                    display: "inline-flex",
+                  }}
                 >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
 
             <button
               type="submit"
+              className="mz-btn mz-btn--primary mz-btn--lg mz-btn--block"
               disabled={authLoading}
-              className="w-full py-3 rounded-xl text-sm font-bold transition-all hover:opacity-90 disabled:opacity-60 mt-2"
-              style={{ backgroundColor: "#0B192C", color: "white" }}
             >
-              {authLoading ? "Signing in..." : "Sign In"}
+              {authLoading ? "Signing in…" : "Sign in"}
             </button>
           </form>
 
-          <p className="text-center text-sm mt-6" style={{ color: "#8896AB" }}>
-            Don't have an account?{" "}
-            <Link to="/sign-up" className="font-semibold" style={{ color: "#3B82F6" }}>
-              Sign up
-            </Link>
+          <hr className="mz-hair" style={{ margin: "var(--s4) 0" }} />
+
+          <p className="mz-small" style={{ textAlign: "center" }}>
+            New to Mazadly? <Link to="/sign-up" className="mz-link">Create an account</Link>
           </p>
         </div>
+
+        <p className="mz-micro" style={{ textAlign: "center", marginTop: "var(--s4)" }}>
+          <Link to="/marketplace" className="mz-link--quiet">
+            Continue browsing without an account
+          </Link>
+        </p>
       </div>
     </div>
   );

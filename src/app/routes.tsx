@@ -1,9 +1,10 @@
-import { createBrowserRouter, Navigate } from "react-router";
+import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router";
 import { useAuth } from "../shared/context/AuthContext";
 import { Root } from "../features/common/components/Root";
 import { LandingPage } from "../features/common/components/LandingPage";
+import { MarketplacePage } from "../features/marketplace/pages/MarketplacePage";
+import { ListingPage } from "../features/marketplace/pages/ListingPage";
 import { PostAdPage } from "../features/auctions/pages/PostAdPage";
-import { PlaceBidPage } from "../features/auctions/pages/PlaceBidPage";
 import { RequestProductPage } from "../features/requests/pages/RequestProductPage";
 import { BrowseRequestsPage } from "../features/requests/pages/BrowseRequestsPage";
 import { OfferItemPage } from "../features/requests/pages/OfferItemPage";
@@ -11,32 +12,47 @@ import { SignInPage } from "../features/auth/pages/SignInPage";
 import { SignUpPage } from "../features/auth/pages/SignUpPage";
 import { AccountPage } from "../features/auth/pages/AccountPage";
 import { AdminPanelPage } from "../features/admin/pages/AdminPanelPage";
+import { Link } from "react-router";
 
+// Only the actions that need an account are gated: bidding, posting, offering.
+// Everything else (marketplace, listing detail, requests) is public.
 function ProtectedRoute({ Component }: { Component: React.ComponentType }) {
   // eslint-disable-next-line react-hooks/rules-of-hooks
   const { isAuthenticated } = useAuth();
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const location = useLocation();
+
   if (!isAuthenticated) {
-    return <Navigate to="/sign-in" replace />;
+    return <Navigate to="/sign-in" replace state={{ from: `${location.pathname}${location.search}` }} />;
   }
   return <Component />;
 }
 
-// Redirect root "/" to /home if authenticated, else /sign-in
-function RootRedirect() {
-  // eslint-disable-next-line react-hooks/rules-of-hooks
-  const { isAuthenticated } = useAuth();
-  return <Navigate to={isAuthenticated ? "/home" : "/sign-in"} replace />;
+// Old bid URL kept alive: bidding now happens on the listing page itself.
+function BidRedirect() {
+  const { id } = useParams();
+  return <Navigate to={id ? `/listing/${id}` : "/marketplace"} replace />;
 }
 
 function NotFound() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-      <div className="text-6xl mb-4">🔍</div>
-      <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "2rem" }}>Page Not Found</h1>
-      <p className="mt-2 mb-6" style={{ color: "#8896AB" }}>The page you're looking for doesn't exist.</p>
-      <a href="/" className="px-6 py-3 rounded-xl text-white text-sm" style={{ backgroundColor: "#0B192C", fontWeight: 700 }}>
-        Back to Marketplace
-      </a>
+    <div className="mz-section">
+      <div className="mz-container">
+        <div className="mz-empty">
+          <div className="mz-eyebrow" style={{ marginBottom: "var(--s2)" }}>
+            404
+          </div>
+          <h1 className="mz-h1" style={{ marginBottom: "var(--s2)" }}>
+            Page not found
+          </h1>
+          <p className="mz-small" style={{ marginBottom: "var(--s5)" }}>
+            The page you asked for does not exist. The marketplace does.
+          </p>
+          <Link to="/marketplace" className="mz-btn mz-btn--primary">
+            Go to the marketplace
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }
@@ -46,13 +62,14 @@ export const router = createBrowserRouter([
     path: "/",
     Component: Root,
     children: [
-      // Fixed: root "/" now redirects based on auth state instead of always showing SignInPage
-      { index: true, Component: RootRedirect },
-      { path: "home", Component: LandingPage },
-      { path: "post-ad", Component: () => <ProtectedRoute Component={PostAdPage} /> },
-      { path: "place-bid/:id", Component: () => <ProtectedRoute Component={PlaceBidPage} /> },
-      { path: "request-product", Component: () => <ProtectedRoute Component={RequestProductPage} /> },
+      { index: true, Component: LandingPage },
+      { path: "home", element: <Navigate to="/" replace /> },
+      { path: "marketplace", Component: MarketplacePage },
+      { path: "listing/:id", Component: ListingPage },
+      { path: "place-bid/:id", Component: BidRedirect },
       { path: "requests", Component: BrowseRequestsPage },
+      { path: "post-ad", Component: () => <ProtectedRoute Component={PostAdPage} /> },
+      { path: "request-product", Component: () => <ProtectedRoute Component={RequestProductPage} /> },
       { path: "offer-item/:id", Component: () => <ProtectedRoute Component={OfferItemPage} /> },
       { path: "account", Component: () => <ProtectedRoute Component={AccountPage} /> },
       { path: "sign-in", Component: SignInPage },
@@ -60,6 +77,6 @@ export const router = createBrowserRouter([
       { path: "*", Component: NotFound },
     ],
   },
-  // Admin panel has its own full-page layout (no Navbar/Footer)
+  // The admin panel is its own full-page layout (no marketing header/footer).
   { path: "/admin", Component: AdminPanelPage },
 ]);

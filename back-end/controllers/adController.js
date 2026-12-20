@@ -59,27 +59,60 @@ const createAd = async (req, res) => {
   }
 };
 
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const SORTS = {
+  ending: { listingType: 1, auctionEndDate: 1, createdAt: -1 },
+  newest: { createdAt: -1 },
+  'price-asc': { currentBid: 1, fixedPrice: 1, createdAt: -1 },
+  'price-desc': { currentBid: -1, fixedPrice: -1, createdAt: -1 },
+};
+
+// Public listing feed: active items only, auctions that have already closed are
+// hidden unless the caller asks for them by id (getAdById) or passes includeEnded.
 const getAds = async (req, res) => {
   try {
-    const { category, listingType, page = 1, limit = 20 } = req.query;
-    const query = { status: 'active' };
+    const { category, listingType, q, sort = 'newest', includeEnded, page = 1, limit = 20 } = req.query;
 
-    if (category) query.category = category;
-    if (listingType) query.listingType = listingType;
+    const conditions = [{ status: 'active' }];
 
-    const skip = (Number(page) - 1) * Number(limit);
+    if (category && category !== 'All categories') {
+      conditions.push({ category });
+    }
+
+    if (listingType === 'auction' || listingType === 'fixed') {
+      conditions.push({ listingType });
+    }
+
+    const search = typeof q === 'string' ? q.trim().slice(0, 80) : '';
+    if (search) {
+      const pattern = new RegExp(escapeRegex(search), 'i');
+      conditions.push({ $or: [{ title: pattern }, { description: pattern }, { category: pattern }] });
+    }
+
+    if (includeEnded !== 'true') {
+      conditions.push({
+        $or: [{ listingType: 'fixed' }, { auctionEndDate: { $gt: new Date() } }],
+      });
+    }
+
+    const query = { $and: conditions };
+    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 60);
+    const currentPage = Math.max(Number(page) || 1, 1);
+    const skip = (currentPage - 1) * perPage;
+
     const total = await Ad.countDocuments(query);
     const ads = await Ad.find(query)
-      .sort({ createdAt: -1 })
+      .sort(SORTS[sort] || SORTS.newest)
       .skip(skip)
-      .limit(Number(limit));
+      .limit(perPage);
 
     res.status(200).json({
       success: true,
       count: ads.length,
       total,
-      page: Number(page),
-      pages: Math.ceil(total / Number(limit)),
+      page: currentPage,
+      pages: Math.ceil(total / perPage) || 1,
       data: ads,
     });
   } catch (error) {

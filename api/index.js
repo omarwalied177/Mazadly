@@ -3,18 +3,20 @@
 // is routed to this function, which keeps the Mongo connection between invocations.
 const app = require('../back-end/app');
 const connectDB = require('../back-end/config/db');
+const seedDatabase = require('../back-end/utils/seedDatabase');
 
-let connection = null;
+// One promise per warm container: connect once, seed once, then serve.
+let ready = null;
 
 module.exports = async (req, res) => {
   try {
-    if (!connection) {
-      connection = connectDB();
+    if (!ready) {
+      ready = connectDB().then(() => seedDatabase());
     }
-    await connection;
+    await ready;
   } catch (error) {
     // A failed connection is retried on the next request instead of being cached.
-    connection = null;
+    ready = null;
     res.status(503).json({ success: false, message: 'Database unavailable' });
     return;
   }

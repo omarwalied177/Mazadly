@@ -4,9 +4,9 @@ import { Footer } from "./Footer";
 
 export function Root() {
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F8FAFC" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", background: "var(--paper)" }}>
       <Navbar />
-      <main className="flex-1">
+      <main style={{ flex: 1 }}>
         <Outlet />
       </main>
       <Footer />

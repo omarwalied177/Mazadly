@@ -27,6 +27,7 @@ const requestSchema = new mongoose.Schema({
   offers: [offerSchema],
   offersCount: { type: Number, default: 0 },
   status: { type: String, enum: ['active', 'fulfilled', 'closed'], default: 'active' },
+  demo: { type: Boolean, default: false },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, {
   timestamps: true,

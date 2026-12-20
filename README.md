@@ -6,7 +6,21 @@ React + TypeScript on the front end, Node/Express + MongoDB on the back end, JWT
 
 ## Status
 
-Runs end to end locally. Not deployed yet (see Roadmap).
+Runs end to end: the API is deployed as a Vercel function and the front end is a static build on the same domain (https://grad-project-olive.vercel.app). The deployment needs `MONGODB_URI` set to a live MongoDB database before it can serve data; without it `/api/*` answers 503.
+
+Browsing is public: the marketplace, listing pages and the request board work without an account. An account is only needed to bid, list an item, post a request or send an offer.
+
+## Pages
+
+| Route | What it is |
+| --- | --- |
+| `/` | Landing page: featured auction, closing soon, fixed price, open requests, how it works |
+| `/marketplace` | All listings with search, category filter, type filter and sort (`?q=`, `?category=`, `?type=auction|fixed`, `?sort=ending|newest|price-asc|price-desc`) |
+| `/listing/:id` | One listing: gallery, price or current bid, countdown, bid form, seller, description |
+| `/requests` | Request board with search, category filter and sort |
+| `/post-ad`, `/request-product`, `/offer-item/:id`, `/account` | Signed-in flows |
+| `/sign-in`, `/sign-up` | Authentication |
+| `/admin` | Admin panel (admin role only) |
 
 ## Features
 
@@ -16,7 +30,9 @@ Runs end to end locally. Not deployed yet (see Roadmap).
 - **Accounts.** Register, sign in, edit your profile. Passwords are hashed with bcrypt, sessions use a 7-day JWT.
 - **Notifications** for a bid you placed, a bid on your listing, and an offer on your request.
 - **Admin panel** at `/admin`: stats, plus management of ads, bids, requests and users.
-- **Demo data.** On first start the API seeds sample auctions and requests if the database is empty.
+- **Public browsing.** Every listing and the request board are readable without an account; bidding, listing and offering need one.
+- **Search, filters and sort.** Server-side search over title, description and category, category and listing-type filters, and four sort orders.
+- **Demo data.** On first start the API seeds 12 sample listings and 5 sample requests if the database is empty. They are tagged `demo: true`. When every demo auction has ended, the seed rolls their end dates forward once so a fresh visit still has live auctions.
 
 ## Tech stack
 
@@ -116,7 +132,7 @@ The seed is safe to re-run: it only fills collections that are empty, and it cre
 | POST | `/api/auth/login` | public | Sign in, returns a token |
 | GET | `/api/auth/me` | auth | Current user |
 | PUT | `/api/auth/profile` | auth | Update name or email |
-| GET | `/api/ads` | public | Active ads (`category`, `listingType`, `page`, `limit`) |
+| GET | `/api/ads` | public | Active listings (`q`, `category`, `listingType`, `sort`, `page`, `limit`, `includeEnded`). Ended auctions are hidden unless `includeEnded=true`. |
 | GET | `/api/ads/:id` | public | One ad |
 | POST | `/api/ads` | auth | Create a listing (multipart, up to 5 images) |
 | POST | `/api/ads/:id/bids` | auth | Place a bid |
@@ -157,10 +173,11 @@ The seed is safe to re-run: it only fills collections that are empty, and it cre
 
 ## Roadmap
 
-- [ ] Deploy: API on Render, front end on Vercel, MongoDB Atlas M0, Cloudinary free tier
+- [ ] Point `MONGODB_URI` at a free MongoDB Atlas M0 cluster so the deployment serves data
 - [ ] API tests (Jest + supertest + in-memory MongoDB) for auth, bidding rules, offers and the access rules above
 - [ ] Send listing photos through the Cloudinary upload endpoint instead of base64 in the request body
 - [ ] Auction close job that marks listings sold or expired and notifies the winner
-- [ ] Checkout for fixed-price listings
+- [ ] Checkout for fixed-price listings (there is no payment step today)
+- [ ] Messaging between buyer and seller
 - [ ] Block sellers from bidding on their own listing
-- [ ] Screenshots
+- [ ] Bring the post-ad and request wizards onto the same interface tokens as the marketplace

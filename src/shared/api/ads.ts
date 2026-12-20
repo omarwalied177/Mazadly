@@ -5,6 +5,7 @@ export type ApiAd = {
   title: string;
   category: string;
   description: string;
+  condition: string;
   images: string[];
   listingType: "fixed" | "auction";
   fixedPrice?: number;
@@ -15,9 +16,9 @@ export type ApiAd = {
   auctionEndDate?: string;
   sellerName?: string;
   sellerRating?: number;
-  watchers?: number;
   status: string;
   createdAt: string;
+  demo?: boolean;
 };
 
 export type ApiBidResponse = {
@@ -32,6 +33,9 @@ export type ApiBidResponse = {
 type ApiListResponse<T> = {
   success: boolean;
   count: number;
+  total?: number;
+  page?: number;
+  pages?: number;
   data: T[];
   message?: string;
 };
@@ -42,10 +46,46 @@ type ApiItemResponse<T> = {
   message?: string;
 };
 
-export async function fetchAuctionAds() {
-  const response = await fetch(`${API_BASE}/ads?listingType=auction`);
+export type ListingSort = "ending" | "newest" | "price-asc" | "price-desc";
+export type ListingType = "all" | "auction" | "fixed";
+
+export type ListingQuery = {
+  type?: ListingType;
+  category?: string;
+  q?: string;
+  sort?: ListingSort;
+  page?: number;
+  limit?: number;
+};
+
+export type ListingPage = {
+  items: ApiAd[];
+  total: number;
+  page: number;
+  pages: number;
+};
+
+function buildQuery(query: ListingQuery) {
+  const params = new URLSearchParams();
+  if (query.type && query.type !== "all") params.set("listingType", query.type);
+  if (query.category) params.set("category", query.category);
+  if (query.q?.trim()) params.set("q", query.q.trim());
+  if (query.sort) params.set("sort", query.sort);
+  if (query.page) params.set("page", String(query.page));
+  if (query.limit) params.set("limit", String(query.limit));
+  return params.toString();
+}
+
+export async function fetchListings(query: ListingQuery = {}): Promise<ListingPage> {
+  const qs = buildQuery(query);
+  const response = await fetch(`${API_BASE}/ads${qs ? `?${qs}` : ""}`);
   const payload = await parseJson<ApiListResponse<ApiAd>>(response);
-  return payload.data;
+  return {
+    items: payload.data ?? [],
+    total: payload.total ?? payload.data?.length ?? 0,
+    page: payload.page ?? 1,
+    pages: payload.pages ?? 1,
+  };
 }
 
 export async function fetchAdById(id: string) {
@@ -54,7 +94,6 @@ export async function fetchAdById(id: string) {
   return payload.data;
 }
 
-// AFTER
 export async function createAd(payload: Record<string, unknown>, token: string) {
   const response = await fetch(`${API_BASE}/ads`, {
     method: "POST",
@@ -79,26 +118,22 @@ export async function placeBid(adId: string, amount: number, token: string, bidd
   return parseJson<ApiBidResponse>(response);
 }
 
+export function getPrice(ad: ApiAd) {
+  if (ad.listingType === "fixed") return ad.fixedPrice ?? 0;
+  return ad.currentBid ?? ad.startingBid ?? 0;
+}
+
 export function getMinimumBid(ad: ApiAd) {
   const increment = ad.bidIncrement || 1;
   return (ad.currentBid ?? ad.startingBid ?? 0) + increment;
 }
 
-export function getTimeLeft(endDate?: string) {
-  if (!endDate) {
-    return { h: 0, m: 0, s: 0 };
-  }
-
-  const diffMs = Math.max(new Date(endDate).getTime() - Date.now(), 0);
-  const totalSeconds = Math.floor(diffMs / 1000);
-
-  return {
-    h: Math.floor(totalSeconds / 3600),
-    m: Math.floor((totalSeconds % 3600) / 60),
-    s: totalSeconds % 60,
-  };
+export function getAdImage(ad: ApiAd) {
+  return ad.images?.[0] || "";
 }
 
-export function getAdImage(ad: ApiAd) {
-  return ad.images[0] || "https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=600";
+export function isEnded(ad: ApiAd) {
+  if (ad.listingType !== "auction") return false;
+  if (!ad.auctionEndDate) return true;
+  return new Date(ad.auctionEndDate).getTime() <= Date.now();
 }

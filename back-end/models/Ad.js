@@ -67,6 +67,8 @@ const adSchema = new mongoose.Schema({
   watchers: { type: Number, default: 0 },
   escrowOptIn: { type: Boolean, default: true },
   status: { type: String, enum: ['active', 'sold', 'expired'], default: 'active' },
+  // Sample data seeded on a fresh database, kept apart from real listings.
+  demo: { type: Boolean, default: false },
   createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
 }, {
   timestamps: true,
