@@ -5,7 +5,7 @@ const {
   startConversation, listConversations, getMessages, sendMessage, unreadCount,
 } = require('../controllers/conversationController');
 
-router.get('/unread-count', unreadCount);
+router.get('/unread-count', protect, unreadCount);
 router.route('/').get(protect, listConversations).post(protect, startConversation);
 router.route('/:id/messages').get(protect, getMessages).post(protect, sendMessage);
 

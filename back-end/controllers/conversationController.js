@@ -4,8 +4,10 @@ const Ad = require('../models/Ad');
 const Request = require('../models/Request');
 const Notification = require('../models/Notification');
 
+// Participants may be raw ids or populated user documents, depending on the query.
+const participantId = (p) => (p && p._id ? p._id : p).toString();
 const isParticipant = (conversation, userId) =>
-  (conversation.participants || []).some((p) => p.toString() === userId.toString());
+  (conversation.participants || []).some((p) => participantId(p) === userId.toString());
 
 // ─── Start (or reopen) a thread ─────────────────────────────────────────────
 
@@ -80,7 +82,7 @@ const listConversations = async (req, res) => {
         sender: { $ne: req.user._id },
         readBy: { $ne: req.user._id },
       });
-      const other = (c.participants || []).find((p) => p._id.toString() !== req.user._id.toString());
+      const other = (c.participants || []).find((p) => participantId(p) !== req.user._id.toString());
       return {
         id: c._id,
         with: other ? { id: other._id, name: other.name } : null,
@@ -118,7 +120,7 @@ const getMessages = async (req, res) => {
     );
 
     const messages = await Message.find({ conversation: conversation._id }).sort({ createdAt: 1 }).limit(500);
-    const other = (conversation.participants || []).find((p) => p._id.toString() !== req.user._id.toString());
+    const other = (conversation.participants || []).find((p) => participantId(p) !== req.user._id.toString());
     res.status(200).json({
       success: true,
       data: {
@@ -162,7 +164,13 @@ const sendMessage = async (req, res) => {
     conversation.lastMessagePreview = body.slice(0, 160);
     await conversation.save();
 
-    const other = conversation.participants.find((p) => p.toString() !== req.user._id.toString());
+    // Replying means you have read the thread.
+    await Message.updateMany(
+      { conversation: conversation._id, sender: { $ne: req.user._id }, readBy: { $ne: req.user._id } },
+      { $addToSet: { readBy: req.user._id } }
+    );
+
+    const other = conversation.participants.find((p) => participantId(p) !== req.user._id.toString());
     if (other) {
       await Notification.create({
         userId: other,
@@ -183,7 +191,8 @@ const sendMessage = async (req, res) => {
 const unreadCount = async (req, res) => {
   if (!req.user) return res.status(200).json({ success: true, unread: 0 });
   try {
-    const ids = (await Conversation.find({ participants: req.user._id }).select('_id')).map((c) => c._id);
+    const ids = (await Conversation.find({ participants: req.user._id }).select('_id').lean()).map((c) => c._id);
+    if (!ids.length) return res.status(200).json({ success: true, unread: 0 });
     const unread = await Message.countDocuments({
       conversation: { $in: ids },
       sender: { $ne: req.user._id },
