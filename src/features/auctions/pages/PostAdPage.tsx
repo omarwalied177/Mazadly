@@ -30,11 +30,11 @@ const categories = [
 ];
 
 const conditions = [
-  { label: "New", desc: "Sealed or unused", icon: "✨", color: "#10B981" },
-  { label: "Like New", desc: "Used once or twice", icon: "🌟", color: "#3B82F6" },
-  { label: "Used", desc: "Normal wear & tear", icon: "👍", color: "#F59E0B" },
-  { label: "Refurbished", desc: "Professionally restored", icon: "🔧", color: "#8B5CF6" },
-  { label: "For Parts", desc: "Not fully functional", icon: "⚠️", color: "#EF4444" },
+  { label: "New", desc: "Sealed or unused", color: "var(--ok)" },
+  { label: "Like New", desc: "Used once or twice", color: "var(--ink-2)" },
+  { label: "Used", desc: "Normal wear & tear", color: "var(--ink-2)" },
+  { label: "Refurbished", desc: "Professionally restored", color: "var(--ink-2)" },
+  { label: "For Parts", desc: "Not fully functional", color: "var(--warn)" },
 ];
 
 const steps = [
@@ -358,7 +358,6 @@ export function PostAdPage() {
                         backgroundColor: condition === c.label ? `${c.color}12` : "#FAFAFA",
                       }}
                     >
-                      <span className="text-lg">{c.icon}</span>
                       <span className="text-sm" style={{ color: "#0B192C", fontWeight: 700 }}>{c.label}</span>
                       <span className="text-xs" style={{ color: "#8896AB" }}>{c.desc}</span>
                     </button>
@@ -659,7 +658,7 @@ export function PostAdPage() {
                     </div>
                     <div className="flex flex-col items-end gap-1.5">
                       <span className="px-3 py-1 rounded-lg text-xs text-white" style={{ backgroundColor: listingType === "auction" ? "#F59E0B" : "#10B981", fontWeight: 700 }}>
-                        {listingType === "auction" ? "🔨 Auction" : "🏷️ Fixed Price"}
+                        {listingType === "auction" ? "Timed auction" : "Fixed price"}
                       </span>
                       {escrowOptIn && (
                         <span className="flex items-center gap-1 text-xs" style={{ color: "#10B981" }}>

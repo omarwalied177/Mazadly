@@ -61,7 +61,7 @@ useEffect(() => {
       await submitOffer(request._id, parsedPrice, note.trim(), user!.token);
       addNotification({
         type: "success",
-        text: `✅ Your offer of $${parsedPrice.toLocaleString()} on "${request.title}" was submitted!`,
+        text: `Your offer of $${parsedPrice.toLocaleString()} on "${request.title}" was submitted!`,
       });
       setSubmitted(true);
     } catch (err) {
@@ -84,8 +84,7 @@ useEffect(() => {
   if (!request || loadError) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-        <div className="text-6xl mb-4">🔍</div>
-        <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "2rem" }}>Request Not Found</h1>
+                <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "2rem" }}>Request Not Found</h1>
         <p className="mt-2 mb-6" style={{ color: "#8896AB" }}>{loadError || "This request is no longer available."}</p>
         <button type="button" onClick={() => navigate("/requests")} className="px-6 py-3 rounded-xl text-white text-sm border-0 cursor-pointer" style={{ backgroundColor: "#0B192C", fontWeight: 700 }}>
           Back to Requests
@@ -152,7 +151,7 @@ useEffect(() => {
                     <span className="text-xs px-2.5 py-1 rounded-md" style={{ backgroundColor: "rgba(239,68,68,0.1)", color: "#EF4444", fontWeight: 600 }}>Urgent</span>
                   )}
                 </div>
-                <h2 className="mb-2" style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.15rem" }}>🔍 {request.title}</h2>
+                <h2 className="mb-2" style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.15rem" }}>{request.title}</h2>
                 <p className="text-sm leading-relaxed mb-3" style={{ color: "#6B7280" }}>{request.specs}</p>
                 <div className="flex flex-wrap items-center gap-4 text-sm">
                   <div className="flex items-center gap-1.5">

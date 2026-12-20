@@ -1196,3 +1196,30 @@ img {
     align-items: flex-start;
   }
 }
+
+/* ---------- legacy utility normalisation ----------
+   The two wizards still carry Tailwind utilities from the first pass. Rather
+   than let them drift from the rest of the app, every radius utility collapses
+   onto the two app radii and every shadow utility is dropped: hairlines and
+   flat surfaces only. */
+.rounded-sm,
+.rounded,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+  border-radius: var(--r) !important;
+}
+
+.rounded-full {
+  border-radius: 999px !important;
+}
+
+[class*="shadow-"] {
+  box-shadow: none !important;
+}
+
+[class*="bg-gradient"] {
+  background-image: none !important;
+}

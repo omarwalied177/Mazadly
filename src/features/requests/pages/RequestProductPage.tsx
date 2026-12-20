@@ -28,10 +28,10 @@ const categories = [
 ];
 
 const urgencyOptions = [
-  { key: "flexible", label: "Flexible", desc: "No rush, happy to wait.", icon: "🌿", color: "#10B981" },
-  { key: "week", label: "Within a Week", desc: "Prefer to close this soon.", icon: "📅", color: "#3B82F6" },
-  { key: "days", label: "Within 48 Hours", desc: "Fairly urgent need.", icon: "⚡", color: "#F59E0B" },
-  { key: "today", label: "Today / ASAP", desc: "Need it right now!", icon: "🚨", color: "#EF4444" },
+  { key: "flexible", label: "Flexible", desc: "No rush, happy to wait.", color: "var(--ok)" },
+  { key: "week", label: "Within a week", desc: "Prefer to close this soon.", color: "var(--ink-2)" },
+  { key: "days", label: "Within 48 hours", desc: "Fairly urgent need.", color: "var(--ink-2)" },
+  { key: "today", label: "Today", desc: "Need it right now.", color: "var(--accent)" },
 ];
 
 const steps = [
@@ -195,7 +195,7 @@ export function RequestProductPage() {
           <div>
             <div className="flex items-center gap-2 mb-0.5">
               <div className="px-2.5 py-1 rounded-lg text-xs" style={{ backgroundColor: "rgba(59,130,246,0.1)", color: "#3B82F6", fontWeight: 700 }}>
-                ✨ Request System
+                Request board
               </div>
             </div>
             <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.5rem" }}>Request a Product</h1>
@@ -423,7 +423,6 @@ export function RequestProductPage() {
                         backgroundColor: urgency === opt.key ? `${opt.color}10` : "#FAFAFA",
                       }}
                     >
-                      <span className="text-2xl">{opt.icon}</span>
                       <div className="flex-1">
                         <div className="text-sm mb-0.5" style={{ color: "#0B192C", fontWeight: 700 }}>{opt.label}</div>
                         <div className="text-xs" style={{ color: "#8896AB" }}>{opt.desc}</div>
@@ -597,7 +596,7 @@ export function RequestProductPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="text-xs mb-1" style={{ color: "#8896AB" }}>{category}</div>
-                      <h3 style={{ color: "#0B192C", fontWeight: 700, fontSize: "1.1rem" }}>🔍 {requestTitle}</h3>
+                      <h3 style={{ color: "#0B192C", fontWeight: 700, fontSize: "1.1rem" }}>{requestTitle}</h3>
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
                       {selectedUrgency && (
