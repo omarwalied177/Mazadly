@@ -153,7 +153,7 @@ function AdsTab({ token }: { token: string }) {
   return (
     <div>
       {actionError && (
-        <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
+        <div className="mb-4 px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "var(--canvas)", color: "var(--danger)" }}>
           {actionError}
         </div>
       )}
@@ -166,7 +166,7 @@ function AdsTab({ token }: { token: string }) {
       )}
       <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: "#F9FAFB" }}>
+          <thead style={{ backgroundColor: "var(--canvas)" }}>
             <tr>
               {["Title", "Category", "Type", "Status", "Seller", "Created", "Actions"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
@@ -180,8 +180,8 @@ function AdsTab({ token }: { token: string }) {
                 <td className="px-4 py-3" style={{ color: "var(--ink-3)" }}>{ad.category}</td>
                 <td className="px-4 py-3">
                   <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                    backgroundColor: ad.listingType === "auction" ? "#FEF3C7" : "#EFF6FF",
-                    color: ad.listingType === "auction" ? "#D97706" : "var(--ink-2)",
+                    backgroundColor: ad.listingType === "auction" ? "var(--canvas)" : "var(--canvas)",
+                    color: ad.listingType === "auction" ? "var(--warn)" : "var(--ink-2)",
                   }}>{ad.listingType}</span>
                 </td>
                 <td className="px-4 py-3">
@@ -202,7 +202,7 @@ function AdsTab({ token }: { token: string }) {
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: ad.status === "active" ? "#ECFDF5" : "var(--canvas)",
+                      backgroundColor: ad.status === "active" ? "var(--canvas)" : "var(--canvas)",
                       color: ad.status === "active" ? "var(--ok)" : "var(--ink-3)",
                     }}>{ad.status}</span>
                   )}
@@ -263,7 +263,7 @@ function BidsTab({ token }: { token: string }) {
       )}
       <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: "#F9FAFB" }}>
+          <thead style={{ backgroundColor: "var(--canvas)" }}>
             <tr>
               {["Ad Title", "Bidder", "Amount", "Date", "Actions"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
@@ -323,7 +323,7 @@ function RequestsTab({ token }: { token: string }) {
       )}
       <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: "#F9FAFB" }}>
+          <thead style={{ backgroundColor: "var(--canvas)" }}>
             <tr>
               {["Title", "Category", "Budget", "Status", "Date", "Actions"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
@@ -349,7 +349,7 @@ function RequestsTab({ token }: { token: string }) {
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: req.status === "active" ? "#ECFDF5" : "var(--canvas)",
+                      backgroundColor: req.status === "active" ? "var(--canvas)" : "var(--canvas)",
                       color: req.status === "active" ? "var(--ok)" : "var(--ink-3)",
                     }}>{req.status}</span>
                   )}
@@ -404,7 +404,7 @@ function UsersTab({ token, currentUserId }: { token: string; currentUserId: stri
       )}
       <div className="overflow-x-auto rounded-2xl border" style={{ borderColor: "var(--line)" }}>
         <table className="w-full text-sm">
-          <thead style={{ backgroundColor: "#F9FAFB" }}>
+          <thead style={{ backgroundColor: "var(--canvas)" }}>
             <tr>
               {["Name", "Email", "Role", "Status", "Joined", "Actions"].map((h) => (
                 <th key={h} className="px-4 py-3 text-left font-semibold" style={{ color: "var(--ink-3)" }}>{h}</th>
@@ -430,14 +430,14 @@ function UsersTab({ token, currentUserId }: { token: string; currentUserId: stri
                     </div>
                   ) : (
                     <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                      backgroundColor: u.role === "admin" ? "#EFF6FF" : "var(--canvas)",
+                      backgroundColor: u.role === "admin" ? "var(--canvas)" : "var(--canvas)",
                       color: u.role === "admin" ? "var(--ink-2)" : "var(--ink-3)",
                     }}>{u.role}</span>
                   )}
                 </td>
                 <td className="px-4 py-3">
                   <span className="px-2 py-1 rounded-lg text-xs font-semibold" style={{
-                    backgroundColor: u.isActive ? "#ECFDF5" : "#FEF2F2",
+                    backgroundColor: u.isActive ? "var(--canvas)" : "var(--canvas)",
                     color: u.isActive ? "var(--ok)" : "var(--danger)",
                   }}>{u.isActive ? "active" : "inactive"}</span>
                 </td>
@@ -486,7 +486,7 @@ export function AdminPanelPage() {
   ];
 
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F9FAFB" }}>
+    <div className="min-h-screen" style={{ backgroundColor: "var(--canvas)" }}>
       {/* Header */}
       <div style={{ backgroundColor: "var(--ink)" }} className="px-4 sm:px-6 lg:px-8 py-6">
         <div className="max-w-7xl mx-auto flex items-center justify-between">

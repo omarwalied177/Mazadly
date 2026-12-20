@@ -215,7 +215,7 @@ export function RequestProductPage() {
                 {i + 1}
               </div>
               <span className="text-xs whitespace-nowrap" style={{ color: "var(--ink-2)", fontWeight: 500 }}>{step}</span>
-              {i < 3 && <ArrowRight className="w-3 h-3 shrink-0" style={{ color: "#CBD5E1" }} />}
+              {i < 3 && <ArrowRight className="w-3 h-3 shrink-0" style={{ color: "var(--line-2)" }} />}
             </div>
           ))}
         </div>
@@ -295,7 +295,7 @@ export function RequestProductPage() {
                       style={{
                         borderColor: category === cat ? "var(--ink-2)" : "var(--line)",
                         backgroundColor: category === cat ? "rgba(59,130,246,0.08)" : "var(--canvas)",
-                        color: category === cat ? "#1D4ED8" : "var(--ink-3)",
+                        color: category === cat ? "var(--ink-2)" : "var(--ink-3)",
                         fontWeight: category === cat ? 700 : 400,
                       }}
                     >
@@ -587,7 +587,7 @@ export function RequestProductPage() {
                   <img src={referenceImage.preview} alt="Reference" className="w-full object-cover" style={{ height: "160px" }} />
                 ) : (
                   <div className="w-full flex items-center justify-center" style={{ height: "80px", backgroundColor: "var(--canvas)" }}>
-                    <Search className="w-8 h-8" style={{ color: "#93C5FD" }} />
+                    <Search className="w-8 h-8" style={{ color: "var(--line-2)" }} />
                   </div>
                 )}
 
@@ -635,7 +635,7 @@ export function RequestProductPage() {
 
           {/* Submit Error */}
           {submitError && (
-            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
+            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "var(--canvas)", color: "var(--danger)" }}>
               <AlertCircle className="w-4 h-4 shrink-0" />
               {submitError}
             </div>

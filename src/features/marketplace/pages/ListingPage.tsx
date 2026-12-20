@@ -270,7 +270,7 @@ export function ListingPage() {
                   {placed !== null && (
                     <div
                       className="mz-notice"
-                      style={{ borderColor: "#cfe6da", background: "#f1f8f4", color: "var(--ok)" }}
+                      style={{ borderColor: "var(--line)", background: "var(--canvas)", color: "var(--ok)" }}
                     >
                       Bid placed: {formatMoney(placed)}. You are the highest bidder right now.
                     </div>

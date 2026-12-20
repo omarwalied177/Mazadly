@@ -89,13 +89,13 @@ export function AccountPage() {
 
       <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
         {error && (
-          <div className="px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
+          <div className="px-4 py-3 rounded-xl text-sm" style={{ backgroundColor: "var(--canvas)", color: "var(--danger)" }}>
             {error}
           </div>
         )}
         
         {success && (
-          <div className="px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "#ECFDF5", color: "var(--ok)" }}>
+          <div className="px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "var(--canvas)", color: "var(--ok)" }}>
             <Check className="w-4 h-4" />
             {success}
           </div>

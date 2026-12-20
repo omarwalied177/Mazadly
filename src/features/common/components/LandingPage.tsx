@@ -127,7 +127,7 @@ export function LandingPage() {
             <div>
               {featured ? (
                 <Link to={`/listing/${featured._id}`} className="mz-panel" style={{ display: "block", overflow: "hidden" }}>
-                  <div style={{ position: "relative", aspectRatio: "16 / 9", background: "#efeeea" }}>
+                  <div style={{ position: "relative", aspectRatio: "16 / 9", background: "var(--canvas)" }}>
                     {featured.images?.[0] && (
                       <img
                         src={featured.images[0]}

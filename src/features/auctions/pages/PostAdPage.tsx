@@ -701,7 +701,7 @@ export function PostAdPage() {
 
           {/* Submit Error */}
           {submitError && (
-            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "#FEF2F2", color: "var(--danger)" }}>
+            <div className="mt-6 px-4 py-3 rounded-xl text-sm flex items-center gap-2" style={{ backgroundColor: "var(--canvas)", color: "var(--danger)" }}>
               <AlertCircle className="w-4 h-4 shrink-0" />
               {submitError}
             </div>
