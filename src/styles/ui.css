@@ -1156,3 +1156,43 @@ img {
     max-width: 88%;
   }
 }
+
+/* ---------- offers ---------- */
+
+.mz-container--narrow {
+  max-width: 760px;
+}
+
+.mz-offers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.mz-offer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.mz-offer__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--s2);
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .mz-offer {
+    flex-direction: column;
+    gap: var(--s3);
+  }
+  .mz-offer__side {
+    align-items: flex-start;
+  }
+}

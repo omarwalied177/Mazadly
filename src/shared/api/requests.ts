@@ -12,6 +12,17 @@ export type ApiRequest = {
   offersCount: number;
   status: string;
   createdAt: string;
+  createdBy?: string | null;
+  offers?: ApiOffer[];
+};
+
+export type ApiOffer = {
+  _id: string;
+  sellerName?: string;
+  price: number;
+  note?: string;
+  status: "pending" | "accepted" | "rejected";
+  createdAt: string;
 };
 
 type ApiListResponse<T> = {
@@ -46,6 +57,24 @@ export async function createRequest(payload: Record<string, unknown>, token: str
     body: JSON.stringify(payload),
   });
   return parseJson(response);
+}
+
+export async function acceptOffer(requestId: string, offerId: string, token: string) {
+  const response = await fetch(`${API_BASE}/requests/${requestId}/offers/${offerId}/accept`, {
+    method: "PUT",
+    headers: authHeaders(token),
+  });
+  const payload = await parseJson<{ data: ApiOffer }>(response);
+  return payload.data;
+}
+
+export async function rejectOffer(requestId: string, offerId: string, token: string) {
+  const response = await fetch(`${API_BASE}/requests/${requestId}/offers/${offerId}/reject`, {
+    method: "PUT",
+    headers: authHeaders(token),
+  });
+  const payload = await parseJson<{ data: ApiOffer }>(response);
+  return payload.data;
 }
 
 export async function fetchRequestById(id: string) {
@@ -92,6 +121,7 @@ export type RequestCard = {
   budget: string;
   postedAgo: string;
   offersCount: number;
+  ownerId?: string | null;
   description: string;
   tags: string[];
   urgencyLabel: string;
@@ -123,6 +153,7 @@ export function mapRequestToCard(
       ? formatRelativeTime(request.createdAt)
       : "Recently",
     offersCount: Number(request.offersCount ?? 0),
+    ownerId: request.createdBy ?? null,
     description: request.specs ?? "",
     tags: (request.category ?? "")
       .split(/[\s&]+/)

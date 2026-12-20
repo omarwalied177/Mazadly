@@ -11,7 +11,7 @@ const PAGE_SIZE = 9;
 
 export function BrowseRequestsPage() {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
 
   const [requests, setRequests] = useState<RequestCard[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -172,16 +172,22 @@ export function BrowseRequestsPage() {
                   <button
                     type="button"
                     className="mz-btn mz-btn--secondary mz-btn--sm"
-                    onClick={() =>
-                      navigate(
-                        isAuthenticated
-                          ? `/offer-item/${request.id}`
-                          : "/sign-in",
-                        isAuthenticated ? undefined : { state: { from: `/offer-item/${request.id}` } },
-                      )
-                    }
+                    onClick={() => {
+                      // The owner reads offers here; everyone else sends one.
+                      if (request.ownerId && request.ownerId === user?.id) {
+                        navigate(`/requests/${request.id}/offers`);
+                        return;
+                      }
+                      if (!isAuthenticated) {
+                        navigate("/sign-in", { state: { from: `/offer-item/${request.id}` } });
+                        return;
+                      }
+                      navigate(`/offer-item/${request.id}`);
+                    }}
                   >
-                    Send an offer
+                    {request.ownerId && request.ownerId === user?.id
+                      ? `View offers (${request.offersCount})`
+                      : "Send an offer"}
                   </button>
                 </div>
               </div>
