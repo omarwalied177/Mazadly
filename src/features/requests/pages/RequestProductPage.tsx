@@ -14,7 +14,6 @@ import {
   Info,
   Lock,
   Search,
-  ShieldCheck,
   Tag,
   X,
   Zap,
@@ -516,20 +515,10 @@ export function RequestProductPage() {
                       icon: Globe,
                       iconColor: "#3B82F6",
                       label: "Public",
-                      desc: "Any seller on Mazadly can see your request and send an offer. Maximum exposure.",
-                      badge: "Recommended",
+                      desc: "Any signed-in seller can see your request and send you an offer.",
+                      badge: "Always on",
                       badgeBg: "rgba(59,130,246,0.1)",
                       badgeColor: "#3B82F6",
-                    },
-                    {
-                      key: "verified" as const,
-                      icon: ShieldCheck,
-                      iconColor: "#10B981",
-                      label: "Verified Sellers Only",
-                      desc: "Only ID-verified sellers with a 4.5+ star rating can see and respond. Higher quality offers.",
-                      badge: "Safer",
-                      badgeBg: "rgba(16,185,129,0.1)",
-                      badgeColor: "#10B981",
                     },
                   ].map((opt) => {
                     const Icon = opt.icon;
@@ -617,8 +606,8 @@ export function RequestProductPage() {
                         </span>
                       )}
                       <span className="flex items-center gap-1 text-xs" style={{ color: visibility === "public" ? "#3B82F6" : "#10B981", fontWeight: 600 }}>
-                        {visibility === "public" ? <Globe className="w-3 h-3" /> : <ShieldCheck className="w-3 h-3" />}
-                        {visibility === "public" ? "Public" : "Verified Only"}
+                        <Globe className="w-3 h-3" />
+                        Public
                       </span>
                     </div>
                   </div>

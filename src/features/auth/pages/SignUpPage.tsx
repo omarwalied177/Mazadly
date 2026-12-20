@@ -104,13 +104,18 @@ export function SignUpPage() {
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   style={{
                     position: "absolute",
-                    right: 10,
+                    right: 4,
                     top: "50%",
                     transform: "translateY(-50%)",
                     background: "none",
                     border: 0,
                     color: "var(--ink-3)",
                     display: "inline-flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    width: 36,
+                    height: 36,
+                    borderRadius: 4,
                   }}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}

@@ -142,7 +142,7 @@ export function BrowseRequestsPage() {
                 <div style={{ padding: "var(--s5)", flex: 1 }}>
                   <div className="mz-row" style={{ marginBottom: "var(--s3)" }}>
                     <span className="mz-micro">
-                      {request.category} · {request.postedAgo}
+                      {request.category} · {request.postedAgo} · {request.urgencyLabel}
                     </span>
                     {request.urgent && <span className="mz-state mz-state--live">Urgent</span>}
                   </div>

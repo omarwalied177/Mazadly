@@ -94,6 +94,7 @@ export type RequestCard = {
   offersCount: number;
   description: string;
   tags: string[];
+  urgencyLabel: string;
   urgent: boolean;
 };
 
@@ -127,8 +128,15 @@ export function mapRequestToCard(
       .split(/[\s&]+/)
       .filter(Boolean)
       .slice(0, 3),
-    urgent:
-      request.urgency === "today" ||
-      request.urgency === "days",
+    urgencyLabel:
+      request.urgency === "today"
+        ? "Today"
+        : request.urgency === "days"
+        ? "Within 48 hours"
+        : request.urgency === "week"
+        ? "Within a week"
+        : "Flexible",
+    // Only "today" is urgent; anything longer is shown as a plain timing label.
+    urgent: request.urgency === "today",
   };
 }

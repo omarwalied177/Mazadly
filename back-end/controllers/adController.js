@@ -1,3 +1,4 @@
+const mongoose = require('mongoose');
 const Ad = require('../models/Ad');
 const Bid = require('../models/Bid');
 const Notification = require('../models/Notification');
@@ -122,6 +123,10 @@ const getAds = async (req, res) => {
 
 const getAdById = async (req, res) => {
   try {
+    // A malformed id is a missing listing, not a server error.
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Ad not found' });
+    }
     const ad = await Ad.findById(req.params.id);
     if (!ad) return res.status(404).json({ success: false, message: 'Ad not found' });
     res.status(200).json({ success: true, data: ad });
@@ -142,9 +147,19 @@ const placeBid = async (req, res) => {
       return res.status(400).json({ success: false, message: 'A valid bid amount is required.' });
     }
 
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Item not found' });
+    }
+
     const ad = await Ad.findById(req.params.id);
     if (!ad) {
       return res.status(404).json({ success: false, message: 'Item not found' });
+    }
+
+    // A seller cannot bid on their own listing: that would let them fake demand
+    // and run the price up on their own item.
+    if (ad.createdBy && ad.createdBy.toString() === req.user._id.toString()) {
+      return res.status(400).json({ success: false, message: 'You cannot bid on your own listing.' });
     }
 
     if (ad.listingType !== 'auction') {

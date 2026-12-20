@@ -350,10 +350,12 @@ export function ListingPage() {
                   <div className="mz-micro">Seller</div>
                   <div className="mz-strong">{ad.sellerName || "Mazadly seller"}</div>
                 </div>
-                <span className="mz-state mz-num">
-                  <Star size={13} style={{ color: "var(--accent)" }} />
-                  {(ad.sellerRating ?? 4.8).toFixed(1)}
-                </span>
+                {typeof ad.sellerRating === "number" && (
+                  <span className="mz-state mz-num">
+                    <Star size={13} style={{ color: "var(--accent)" }} />
+                    {ad.sellerRating.toFixed(1)}
+                  </span>
+                )}
               </div>
               <hr className="mz-hair" style={{ margin: "var(--s3) 0" }} />
               <p className="mz-micro" style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>

@@ -24,11 +24,8 @@ const demoAds = [
     listingType: 'auction',
     startingBid: 800,
     bidIncrement: 50,
-    currentBid: 950,
-    bidsCount: 6,
     auctionEndDate: at(DEMO_END_HOURS[0]),
     sellerName: 'RetroLens',
-    sellerRating: 4.9,
   },
   {
     title: 'Gold Dress Watch, 1970s',
@@ -40,11 +37,8 @@ const demoAds = [
     listingType: 'auction',
     startingBid: 500,
     bidIncrement: 25,
-    currentBid: 525,
-    bidsCount: 2,
     auctionEndDate: at(DEMO_END_HOURS[1]),
     sellerName: 'TimelessPieces',
-    sellerRating: 4.8,
   },
   {
     title: 'MacBook Pro 14" M3 Max, 36GB',
@@ -56,11 +50,8 @@ const demoAds = [
     listingType: 'auction',
     startingBid: 1500,
     bidIncrement: 100,
-    currentBid: 1720,
-    bidsCount: 3,
     auctionEndDate: at(DEMO_END_HOURS[2]),
     sellerName: 'DeskTech',
-    sellerRating: 4.7,
   },
   {
     title: 'Framed Antique Portrait Print',
@@ -72,11 +63,8 @@ const demoAds = [
     listingType: 'auction',
     startingBid: 90,
     bidIncrement: 10,
-    currentBid: 110,
-    bidsCount: 4,
     auctionEndDate: at(DEMO_END_HOURS[3]),
     sellerName: 'AtticFinds',
-    sellerRating: 4.6,
   },
   {
     title: 'Stoneware Dinner Set, 8 Pieces',
@@ -90,7 +78,6 @@ const demoAds = [
     bidIncrement: 10,
     auctionEndDate: at(DEMO_END_HOURS[4]),
     sellerName: 'KilnAndClay',
-    sellerRating: 4.9,
   },
   {
     title: 'Road Bike, 56cm Steel Frame',
@@ -104,7 +91,6 @@ const demoAds = [
     bidIncrement: 50,
     auctionEndDate: at(DEMO_END_HOURS[5]),
     sellerName: 'CityCycles',
-    sellerRating: 4.5,
   },
   {
     title: '35mm SLR Camera with Two Lenses',
@@ -118,7 +104,6 @@ const demoAds = [
     bidIncrement: 10,
     auctionEndDate: at(DEMO_END_HOURS[6]),
     sellerName: 'RetroLens',
-    sellerRating: 4.9,
   },
   {
     title: 'Upholstered Armchair',
@@ -132,7 +117,6 @@ const demoAds = [
     bidIncrement: 20,
     auctionEndDate: at(DEMO_END_HOURS[7]),
     sellerName: 'SecondStory',
-    sellerRating: 4.4,
   },
   {
     title: 'Noise-Cancelling Headphones',
@@ -144,7 +128,6 @@ const demoAds = [
     listingType: 'fixed',
     fixedPrice: 240,
     sellerName: 'DeskTech',
-    sellerRating: 4.7,
   },
   {
     title: 'Leather Shoulder Bag',
@@ -156,7 +139,6 @@ const demoAds = [
     listingType: 'fixed',
     fixedPrice: 210,
     sellerName: 'WardrobeClear',
-    sellerRating: 4.6,
   },
   {
     title: 'Automatic Dive Watch, 40mm',
@@ -168,7 +150,6 @@ const demoAds = [
     listingType: 'fixed',
     fixedPrice: 380,
     sellerName: 'TimelessPieces',
-    sellerRating: 4.8,
   },
   {
     title: 'Navy Canvas Backpack',
@@ -180,7 +161,6 @@ const demoAds = [
     listingType: 'fixed',
     fixedPrice: 75,
     sellerName: 'WardrobeClear',
-    sellerRating: 4.6,
   },
 ];
 
@@ -193,7 +173,6 @@ const demoRequests = [
     minBudget: 1500,
     maxBudget: 1900,
     urgency: 'days',
-    offersCount: 3,
   },
   {
     title: 'Vintage Rangefinder, working',
@@ -203,7 +182,6 @@ const demoRequests = [
     minBudget: 400,
     maxBudget: 900,
     urgency: 'week',
-    offersCount: 1,
   },
   {
     title: 'Retro high-top sneakers, US 10',
@@ -212,7 +190,6 @@ const demoRequests = [
     minBudget: 100,
     maxBudget: 260,
     urgency: 'flexible',
-    offersCount: 5,
   },
   {
     title: 'Gaming PC with an RTX 4070',
@@ -222,7 +199,6 @@ const demoRequests = [
     minBudget: 900,
     maxBudget: 1300,
     urgency: 'today',
-    offersCount: 0,
   },
   {
     title: 'Solid wood writing desk',
@@ -231,7 +207,6 @@ const demoRequests = [
     minBudget: 150,
     maxBudget: 400,
     urgency: 'week',
-    offersCount: 2,
   },
 ];
 

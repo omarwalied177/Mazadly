@@ -15,6 +15,14 @@ const normalizeRequestPayload = (body) => ({
   maxBudget: parseNumber(body.maxBudget),
 });
 
+// Offer counts come from the offers actually stored on the request, so a request
+// can never show offers that do not exist.
+const withOfferCount = (request) => {
+  const plain = typeof request.toObject === 'function' ? request.toObject() : { ...request };
+  plain.offersCount = Array.isArray(plain.offers) ? plain.offers.length : 0;
+  return plain;
+};
+
 // ─── Create Request ──────────────────────────────────────────────────────────
 
 const createRequest = async (req, res) => {
@@ -55,7 +63,7 @@ const getRequests = async (req, res) => {
       total,
       page: Number(page),
       pages: Math.ceil(total / Number(limit)),
-      data: requests,
+      data: requests.map(withOfferCount),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -71,7 +79,7 @@ const getMyRequests = async (req, res) => {
       .sort({ createdAt: -1 })
       .limit(Math.min(Number(limit) || 50, 100));
 
-    res.status(200).json({ success: true, count: requests.length, data: requests });
+    res.status(200).json({ success: true, count: requests.length, data: requests.map(withOfferCount) });
   } catch (error) {
     res.status(500).json({ success: false, message: 'Could not load your requests' });
   }
@@ -83,7 +91,7 @@ const getRequestById = async (req, res) => {
   try {
     const request = await Request.findById(req.params.id);
     if (!request) return res.status(404).json({ success: false, message: 'Request not found' });
-    res.status(200).json({ success: true, data: request });
+    res.status(200).json({ success: true, data: withOfferCount(request) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

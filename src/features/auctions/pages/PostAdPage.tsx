@@ -599,10 +599,10 @@ export function PostAdPage() {
                 <div>
                   <div className="flex items-center gap-2 mb-1">
                     <Shield className="w-4 h-4" style={{ color: "#10B981" }} />
-                    <span className="text-sm" style={{ color: "#0B192C", fontWeight: 700 }}>Enable Mazadly Escrow (Recommended)</span>
+                    <span className="text-sm" style={{ color: "#0B192C", fontWeight: 700 }}>Open to escrow (optional)</span>
                   </div>
                   <p className="text-sm" style={{ color: "#6B7280", lineHeight: 1.65 }}>
-                    Buyers trust escrow-enabled listings more. Payment is held securely until the buyer confirms receipt. Listings with escrow get <strong style={{ color: "#10B981" }}>3× more bids</strong> on average.
+                    Shows buyers you are willing to complete the sale through an escrow service. This build has no payment step, so nothing is held in the app: you and the buyer agree the terms and the service directly.
                   </p>
                 </div>
               </div>

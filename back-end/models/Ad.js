@@ -63,7 +63,8 @@ const adSchema = new mongoose.Schema({
   currentBid: { type: Number },
   bidsCount: { type: Number, default: 0 },
   sellerName: { type: String, default: 'Mazadly Seller', trim: true },
-  sellerRating: { type: Number, default: 4.8 },
+  // Only set when a real rating exists; no default, so nothing is invented.
+  sellerRating: { type: Number },
   watchers: { type: Number, default: 0 },
   escrowOptIn: { type: Boolean, default: true },
   status: { type: String, enum: ['active', 'sold', 'expired'], default: 'active' },
