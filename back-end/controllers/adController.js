@@ -129,7 +129,24 @@ const getAdById = async (req, res) => {
     }
     const ad = await Ad.findById(req.params.id);
     if (!ad) return res.status(404).json({ success: false, message: 'Ad not found' });
-    res.status(200).json({ success: true, data: ad });
+
+    // Who posted it decides whether a buyer can message anyone, so the id is
+    // published (never the email). An ended auction also names its winner.
+    const payload = ad.toObject();
+    payload.sellerId = ad.createdBy ? String(ad.createdBy) : null;
+
+    if (ad.listingType === 'auction' && ad.auctionEndDate && new Date(ad.auctionEndDate) <= new Date()) {
+      const topBid = await Bid.findOne({ ad: ad._id }).sort({ amount: -1, createdAt: 1 });
+      payload.ended = true;
+      payload.winner = topBid
+        ? { name: topBid.bidderName || 'Bidder', amount: topBid.amount }
+        : null;
+    } else {
+      payload.ended = false;
+      payload.winner = null;
+    }
+
+    res.status(200).json({ success: true, data: payload });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

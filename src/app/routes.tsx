@@ -12,6 +12,7 @@ import { SignInPage } from "../features/auth/pages/SignInPage";
 import { SignUpPage } from "../features/auth/pages/SignUpPage";
 import { AccountPage } from "../features/auth/pages/AccountPage";
 import { AdminPanelPage } from "../features/admin/pages/AdminPanelPage";
+import { MessagesPage } from "../features/messages/pages/MessagesPage";
 import { Link } from "react-router";
 
 // Only the actions that need an account are gated: bidding, posting, offering.
@@ -72,6 +73,8 @@ export const router = createBrowserRouter([
       { path: "request-product", Component: () => <ProtectedRoute Component={RequestProductPage} /> },
       { path: "offer-item/:id", Component: () => <ProtectedRoute Component={OfferItemPage} /> },
       { path: "account", Component: () => <ProtectedRoute Component={AccountPage} /> },
+      { path: "messages", Component: () => <ProtectedRoute Component={MessagesPage} /> },
+      { path: "messages/:id", Component: () => <ProtectedRoute Component={MessagesPage} /> },
       { path: "sign-in", Component: SignInPage },
       { path: "sign-up", Component: SignUpPage },
       { path: "*", Component: NotFound },

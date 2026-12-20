@@ -19,6 +19,9 @@ export type ApiAd = {
   status: string;
   createdAt: string;
   demo?: boolean;
+  sellerId?: string | null;
+  ended?: boolean;
+  winner?: { name: string; amount: number } | null;
 };
 
 export type ApiBidResponse = {

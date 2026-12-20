@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { ArrowLeft, Gavel, ImageOff, ShieldCheck, Star } from "lucide-react";
+import { ArrowLeft, Gavel, ImageOff, MessageSquare, ShieldCheck, Star } from "lucide-react";
 import {
   fetchAdById,
   fetchListings,
@@ -11,6 +11,7 @@ import {
   type ApiAd,
 } from "../../../shared/api/ads";
 import { useAuth } from "../../../shared/context/AuthContext";
+import { startThread } from "../../../shared/api/messages";
 import { formatDate, formatDateTime, formatMoney } from "../../../shared/lib/format";
 import { Countdown } from "../components/Countdown";
 import { ListingCard } from "../components/ListingCard";
@@ -29,6 +30,8 @@ export function ListingPage() {
   const [bidError, setBidError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [placed, setPlaced] = useState<number | null>(null);
+  const [contacting, setContacting] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -110,6 +113,25 @@ export function ListingPage() {
     },
     [ad, amount, minimumBid, user],
   );
+
+  // A thread is tied to this listing, so the seller sees what the message is about.
+  const handleContact = useCallback(async () => {
+    if (!ad) return;
+    if (!isAuthenticated || !user?.token) {
+      navigate("/sign-in", { state: { from: `/listing/${ad._id}` } });
+      return;
+    }
+    setContacting(true);
+    setContactError("");
+    try {
+      const thread = await startThread({ adId: ad._id }, user.token);
+      navigate(`/messages/${thread.id}`);
+    } catch (error) {
+      setContactError(error instanceof Error ? error.message : "Could not open a conversation.");
+    } finally {
+      setContacting(false);
+    }
+  }, [ad, isAuthenticated, navigate, user]);
 
   if (loading) {
     return (
@@ -255,9 +277,22 @@ export function ListingPage() {
                   )}
 
                   {ended ? (
-                    <p className="mz-small">
-                      This auction closed on {formatDateTime(ad.auctionEndDate)}. Bidding is closed.
-                    </p>
+                    <div className="mz-stack-3">
+                      <div className="mz-row">
+                        <span className="mz-small">Final price</span>
+                        <span className="mz-num mz-strong">{formatMoney(ad.currentBid ?? ad.startingBid ?? 0)}</span>
+                      </div>
+                      <div className="mz-row">
+                        <span className="mz-small">Winner</span>
+                        <span className="mz-small">
+                          {ad.winner ? `${ad.winner.name} at ${formatMoney(ad.winner.amount)}` : "No bids"}
+                        </span>
+                      </div>
+                      <hr className="mz-hair" />
+                      <p className="mz-small">
+                        This auction closed on {formatDateTime(ad.auctionEndDate)}. Bidding is closed.
+                      </p>
+                    </div>
                   ) : isAuthenticated ? (
                     <form onSubmit={handleBid} className="mz-stack-3">
                       <div>
@@ -357,6 +392,25 @@ export function ListingPage() {
                   </span>
                 )}
               </div>
+
+              {ad.sellerId && ad.sellerId !== user?.id && (
+                <button
+                  type="button"
+                  className="mz-btn mz-btn--secondary mz-btn--block"
+                  style={{ marginTop: "var(--s3)" }}
+                  disabled={contacting}
+                  onClick={handleContact}
+                >
+                  <MessageSquare size={15} />
+                  {contacting ? "Opening…" : isAuthenticated ? "Message the seller" : "Sign in to message"}
+                </button>
+              )}
+              {!ad.sellerId && (
+                <p className="mz-micro" style={{ marginTop: "var(--s3)" }}>
+                  Sample listing: there is no seller account behind it, so there is nobody to message.
+                </p>
+              )}
+              {contactError && <div className="mz-error" style={{ marginTop: "var(--s2)" }}>{contactError}</div>}
               <hr className="mz-hair" style={{ margin: "var(--s3) 0" }} />
               <p className="mz-micro" style={{ display: "flex", gap: 6, alignItems: "flex-start" }}>
                 <ShieldCheck size={14} style={{ flex: "none", marginTop: 1 }} />

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { Bell, LogOut, Menu, Plus, Settings, User, X } from "lucide-react";
+import { Bell, LogOut, Menu, MessageSquare, Plus, Settings, User, X } from "lucide-react";
 import { useAuth } from "../../../shared/context/AuthContext";
 import { useAppContext } from "../../../shared/context/AppContext";
 import { initials } from "../../../shared/lib/format";
+import { fetchUnreadMessages } from "../../../shared/api/messages";
 
 const LINKS = [
   { label: "Marketplace", to: "/marketplace" },
@@ -21,6 +22,7 @@ export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [bellOpen, setBellOpen] = useState(false);
+  const [messageUnread, setMessageUnread] = useState(0);
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -28,6 +30,24 @@ export function Navbar() {
     setMenuOpen(false);
     setBellOpen(false);
   }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!isAuthenticated || !user?.token) {
+      setMessageUnread(0);
+      return;
+    }
+    fetchUnreadMessages(user.token)
+      .then((count) => {
+        if (!cancelled) setMessageUnread(count);
+      })
+      .catch(() => {
+        if (!cancelled) setMessageUnread(0);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, user?.token, location.pathname, location.search]);
 
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
@@ -78,6 +98,16 @@ export function Navbar() {
               <>
                 <Link to="/post-ad" className="mz-btn mz-btn--primary mz-btn--sm mz-hide-sm">
                   <Plus size={14} /> Sell an item
+                </Link>
+
+                <Link
+                  to="/messages"
+                  className="mz-btn mz-btn--ghost mz-hide-sm"
+                  style={{ padding: "0 8px", height: 36, gap: 6 }}
+                  aria-label={messageUnread > 0 ? `Messages, ${messageUnread} unread` : "Messages"}
+                >
+                  <MessageSquare size={17} />
+                  {messageUnread > 0 && <span className="mz-count">{messageUnread > 9 ? "9+" : messageUnread}</span>}
                 </Link>
 
                 <div style={{ position: "relative" }} ref={menuRef}>
