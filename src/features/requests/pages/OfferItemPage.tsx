@@ -1,9 +1,10 @@
 import { useState, useEffect, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router";
-import { AlertCircle, ArrowLeft, CheckCircle, DollarSign, FileText, Shield, Tag, Clock } from "lucide-react";
+import { ArrowLeft, Check } from "lucide-react";
 import { fetchRequestById, submitOffer, mapRequestToCard, type ApiRequest } from "../../../shared/api/requests";
 import { useAuth } from "../../../shared/context/AuthContext";
 import { useAppContext } from "../../../shared/context/AppContext";
+import { formatMoney } from "../../../shared/lib/format";
 
 export function OfferItemPage() {
   const navigate = useNavigate();
@@ -21,29 +22,22 @@ export function OfferItemPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  // Redirect unauthenticated users
   useEffect(() => {
     if (!user) navigate("/sign-in");
   }, [user, navigate]);
 
-useEffect(() => {
-  if (!id) {
-    setLoadError("Invalid request id.");
-    setIsLoading(false);
-    return;
-  }
+  useEffect(() => {
+    if (!id) {
+      setLoadError("Invalid request id.");
+      setIsLoading(false);
+      return;
+    }
 
-  fetchRequestById(id)
-    .then((data) => {
-      console.log("REQUEST DATA:", data);
-      setRequest(data);
-    })
-    .catch((err) => {
-      console.error("FETCH ERROR:", err);
-      setLoadError("Request not found or server unavailable.");
-    })
-    .finally(() => setIsLoading(false));
-}, [id]);
+    fetchRequestById(id)
+      .then((data) => setRequest(data))
+      .catch(() => setLoadError("Request not found or server unavailable."))
+      .finally(() => setIsLoading(false));
+  }, [id]);
 
   const card = request ? mapRequestToCard(request, 0) : null;
 
@@ -61,7 +55,7 @@ useEffect(() => {
       await submitOffer(request._id, parsedPrice, note.trim(), user!.token);
       addNotification({
         type: "success",
-        text: `Your offer of $${parsedPrice.toLocaleString()} on "${request.title}" was submitted!`,
+        text: `Your offer of ${formatMoney(parsedPrice)} on "${request.title}" was sent.`,
       });
       setSubmitted(true);
     } catch (err) {
@@ -71,192 +65,142 @@ useEffect(() => {
     }
   };
 
-  // ── Loading ──────────────────────────────────────────────────────────────────
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex items-center justify-center">
-        <p style={{ color: "#8896AB" }}>Loading request...</p>
+      <div className="mz-section">
+        <div className="mz-container mz-container--narrow">
+          <p className="mz-small">Loading request…</p>
+        </div>
       </div>
     );
   }
 
-  // ── Error / Not Found ────────────────────────────────────────────────────────
   if (!request || loadError) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-4">
-                <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "2rem" }}>Request Not Found</h1>
-        <p className="mt-2 mb-6" style={{ color: "#8896AB" }}>{loadError || "This request is no longer available."}</p>
-        <button type="button" onClick={() => navigate("/requests")} className="px-6 py-3 rounded-xl text-white text-sm border-0 cursor-pointer" style={{ backgroundColor: "#0B192C", fontWeight: 700 }}>
-          Back to Requests
-        </button>
+      <div className="mz-section">
+        <div className="mz-container mz-container--narrow">
+          <div className="mz-empty">
+            <h1 className="mz-h2">Request not found</h1>
+            <p className="mz-small">{loadError || "This request is no longer available."}</p>
+            <button type="button" className="mz-btn mz-btn--secondary" onClick={() => navigate("/requests")}>
+              Back to requests
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
 
-  // ── Success State ────────────────────────────────────────────────────────────
   if (submitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center px-4" style={{ backgroundColor: "#F8FAFC" }}>
-        <div className="max-w-md w-full text-center bg-white rounded-3xl p-12 border" style={{ borderColor: "#E5E7EB" }}>
-          <div className="w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6" style={{ backgroundColor: "rgba(16,185,129,0.12)" }}>
-            <CheckCircle className="w-10 h-10" style={{ color: "#10B981" }} />
-          </div>
-          <h2 className="mb-3" style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.75rem" }}>Offer Submitted!</h2>
-          <p className="mb-2" style={{ color: "#8896AB", lineHeight: 1.75 }}>
-            Your offer of <strong style={{ color: "#0B192C" }}>${Number(price).toLocaleString()}</strong> on{" "}
-            <strong style={{ color: "#0B192C" }}>{request.title}</strong> has been sent to the buyer.
-          </p>
-          <p className="mb-8 text-sm" style={{ color: "#8896AB" }}>
-            The buyer will review your offer and get back to you.
-          </p>
-          <div className="flex flex-col gap-3">
-            <button type="button" onClick={() => navigate("/requests")} className="w-full py-3.5 rounded-xl text-sm text-white border-0 cursor-pointer hover:opacity-90 transition-all" style={{ backgroundColor: "#0B192C", fontWeight: 700 }}>
-              Browse More Requests
-            </button>
-            <button type="button" onClick={() => navigate("/home")} className="w-full py-3.5 rounded-xl text-sm border cursor-pointer hover:bg-gray-50 transition-all bg-white" style={{ borderColor: "#E5E7EB", color: "#374151", fontWeight: 600 }}>
-              Back to Marketplace
-            </button>
+      <div className="mz-section">
+        <div className="mz-container mz-container--narrow">
+          <div className="mz-panel mz-panel--pad">
+            <div className="mz-eyebrow" style={{ marginBottom: "var(--s2)" }}>Offer sent</div>
+            <h1 className="mz-h1" style={{ marginBottom: "var(--s3)" }}>Your offer is with the buyer</h1>
+            <p className="mz-body" style={{ marginBottom: "var(--s2)" }}>
+              You offered <strong>{formatMoney(Number(price))}</strong> on “{request.title}”.
+            </p>
+            <p className="mz-small" style={{ marginBottom: "var(--s5)" }}>
+              The buyer sees it on their request with your name and message. If they accept it, the request
+              closes and you get a notification.
+            </p>
+            <div className="mz-row" style={{ justifyContent: "flex-start", gap: "var(--s2)" }}>
+              <button type="button" className="mz-btn mz-btn--primary" onClick={() => navigate("/requests")}>
+                Browse more requests
+              </button>
+              <button type="button" className="mz-btn mz-btn--secondary" onClick={() => navigate("/messages")}>
+                Messages
+              </button>
+            </div>
           </div>
         </div>
       </div>
     );
   }
 
-  // ── Main Form ────────────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen" style={{ backgroundColor: "#F8FAFC" }}>
-      {/* Top bar */}
-      <div className="border-b bg-white" style={{ borderColor: "#E5E7EB" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 py-6 flex items-center gap-4">
-          <button type="button" onClick={() => navigate(-1)} className="p-2 rounded-xl border cursor-pointer bg-white hover:bg-gray-50 transition-colors" style={{ borderColor: "#E5E7EB" }}>
-            <ArrowLeft className="w-5 h-5" style={{ color: "#374151" }} />
-          </button>
+    <div className="mz-section">
+      <div className="mz-container mz-container--narrow">
+        <button type="button" className="mz-btn mz-btn--ghost mz-btn--sm" onClick={() => navigate(-1)}>
+          <ArrowLeft size={14} /> Back
+        </button>
+
+        <div className="mz-pagehead" style={{ marginTop: "var(--s4)" }}>
           <div>
-            <h1 style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.5rem" }}>Offer an Item</h1>
-            <p className="text-sm mt-0.5" style={{ color: "#8896AB" }}>Submit your price and message to the buyer.</p>
+            <div className="mz-eyebrow">Send an offer</div>
+            <h1 className="mz-h1">Offer on “{request.title}”</h1>
+            <p className="mz-small">
+              {request.category} · budget {formatMoney(request.minBudget)} – {formatMoney(request.maxBudget)}
+              {card?.urgent ? " · needed today" : card?.urgencyLabel ? ` · ${card.urgencyLabel.toLowerCase()}` : ""}
+            </p>
           </div>
         </div>
-      </div>
 
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
-        <div className="bg-white rounded-3xl border overflow-hidden" style={{ borderColor: "#E5E7EB" }}>
+        <div className="mz-panel mz-panel--pad" style={{ marginBottom: "var(--s4)" }}>
+          <div className="mz-micro" style={{ marginBottom: "var(--s2)" }}>What they asked for</div>
+          <p className="mz-body">{request.specs}</p>
+        </div>
 
-          {/* Request summary card */}
-          <div className="p-6 border-b" style={{ borderColor: "#F3F4F6", backgroundColor: "#FAFAFA" }}>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-2">
-                  <span className="text-xs px-2.5 py-1 rounded-md" style={{ backgroundColor: "#F1F5F9", color: "#374151", fontWeight: 600 }}>{request.category}</span>
-                  {card?.urgent && (
-                    <span className="text-xs px-2.5 py-1 rounded-md" style={{ backgroundColor: "rgba(239,68,68,0.1)", color: "#EF4444", fontWeight: 600 }}>Urgent</span>
-                  )}
-                </div>
-                <h2 className="mb-2" style={{ color: "#0B192C", fontWeight: 800, fontSize: "1.15rem" }}>{request.title}</h2>
-                <p className="text-sm leading-relaxed mb-3" style={{ color: "#6B7280" }}>{request.specs}</p>
-                <div className="flex flex-wrap items-center gap-4 text-sm">
-                  <div className="flex items-center gap-1.5">
-                    <Tag className="w-3.5 h-3.5" style={{ color: "#10B981" }} />
-                    <span style={{ color: "#10B981", fontWeight: 700 }}>
-                      Budget: ${(request.minBudget ?? 0).toLocaleString()} – ${(request.maxBudget ?? 0).toLocaleString()} {request.currency}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" style={{ color: "#8896AB" }} />
-                    <span style={{ color: "#8896AB" }}>{card?.postedAgo}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Form */}
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Price field */}
-            <div>
-              <label htmlFor="offerPrice" className="block text-sm mb-2" style={{ color: "#0B192C", fontWeight: 700 }}>
-                Your Offer Price ({request.currency})
-              </label>
-              <div className="relative">
-                <DollarSign className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4" style={{ color: "#8896AB" }} />
-                <input
-                  id="offerPrice"
-                  type="number"
-                  min={1}
-                  step={1}
-                  value={price}
-                  onChange={(e) => { setPrice(e.target.value); setError(""); }}
-                  placeholder={`e.g. ${request.minBudget ?? ""}`}
-                  className="w-full pl-10 pr-4 py-3.5 rounded-xl border outline-none text-sm"
-                  style={{ borderColor: error ? "#EF4444" : "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA" }}
-                />
-              </div>
-
-              {/* Quick-pick suggestion buttons */}
-              <div className="flex flex-wrap gap-2 mt-3">
-                {[request.minBudget, Math.round((request.minBudget + request.maxBudget) / 2), request.maxBudget]
-                  .filter((v): v is number => v != null && !Number.isNaN(v))
-                  .map((v) => (
+        <form onSubmit={handleSubmit} className="mz-panel mz-panel--pad mz-stack-4">
+          <div>
+            <label className="mz-label" htmlFor="offerPrice">
+              Your price ({request.currency || "USD"})
+            </label>
+            <input
+              id="offerPrice"
+              className="mz-input mz-num"
+              type="number"
+              min={1}
+              step={1}
+              value={price}
+              onChange={(e) => { setPrice(e.target.value); setError(""); }}
+              placeholder={`e.g. ${request.minBudget ?? ""}`}
+            />
+            <div className="mz-row" style={{ justifyContent: "flex-start", gap: "var(--s2)", marginTop: "var(--s2)" }}>
+              {[request.minBudget, Math.round((request.minBudget + request.maxBudget) / 2), request.maxBudget]
+                .filter((v): v is number => v != null && !Number.isNaN(v))
+                .map((v) => (
                   <button
                     key={v}
                     type="button"
+                    className="mz-chip"
                     onClick={() => { setPrice(String(v)); setError(""); }}
-                    className="px-3 py-1.5 rounded-full text-xs border cursor-pointer bg-white hover:bg-gray-50 transition-colors"
-                    style={{ borderColor: "#E5E7EB", color: "#374151", fontWeight: 600 }}
                   >
-                    ${v.toLocaleString()}
+                    {formatMoney(v)}
                   </button>
-                  ))}
-              </div>
+                ))}
             </div>
+          </div>
 
-            {/* Note field */}
-            <div>
-              <label htmlFor="offerNote" className="block text-sm mb-2" style={{ color: "#0B192C", fontWeight: 700 }}>
-                Message to Buyer <span style={{ color: "#8896AB", fontWeight: 400 }}>(optional)</span>
-              </label>
-              <div className="relative">
-                <FileText className="absolute left-3.5 top-3.5 w-4 h-4" style={{ color: "#8896AB" }} />
-                <textarea
-                  id="offerNote"
-                  rows={4}
-                  maxLength={500}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Describe what you're offering, condition, availability, or anything else the buyer should know..."
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border outline-none text-sm resize-none"
-                  style={{ borderColor: "#E5E7EB", color: "#0B192C", backgroundColor: "#FAFAFA" }}
-                />
-              </div>
-              <p className="text-xs mt-1 text-right" style={{ color: "#8896AB" }}>{note.length}/500</p>
-            </div>
+          <div>
+            <label className="mz-label" htmlFor="offerNote">
+              Message to the buyer <span className="mz-micro">(optional)</span>
+            </label>
+            <textarea
+              id="offerNote"
+              className="mz-textarea"
+              rows={4}
+              maxLength={500}
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="What you are offering, its condition, and when you can hand it over."
+            />
+            <div className="mz-help" style={{ textAlign: "right" }}>{note.length}/500</div>
+          </div>
 
-            {/* Error */}
-            {error && (
-              <div className="flex items-center gap-2 text-sm" style={{ color: "#EF4444" }}>
-                <AlertCircle className="w-4 h-4 shrink-0" /> {error}
-              </div>
-            )}
+          {error && <div className="mz-error">{error}</div>}
 
-            {/* Trust badge */}
-            <div className="flex items-start gap-3 rounded-xl p-4" style={{ backgroundColor: "rgba(59,130,246,0.06)" }}>
-              <Shield className="w-5 h-5 shrink-0 mt-0.5" style={{ color: "#3B82F6" }} />
-              <p className="text-sm" style={{ color: "#374151", lineHeight: 1.6 }}>
-                Your offer is sent directly to the buyer. If they accept, both parties will be notified to complete the transaction securely.
-              </p>
-            </div>
+          <p className="mz-micro">
+            The buyer sees your name, price and message, and can accept or decline. Accepting closes the
+            request and notifies you here.
+          </p>
 
-            {/* Submit */}
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3.5 rounded-xl text-sm text-white border-0 cursor-pointer hover:opacity-90 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-              style={{ backgroundColor: "#0B192C", fontWeight: 700 }}
-            >
-              <CheckCircle className="w-4 h-4" />
-              {isSubmitting ? "Submitting Offer..." : "Submit Offer"}
-            </button>
-          </form>
-        </div>
+          <button type="submit" className="mz-btn mz-btn--primary mz-btn--lg mz-btn--block" disabled={isSubmitting}>
+            <Check size={16} />
+            {isSubmitting ? "Sending…" : "Send offer"}
+          </button>
+        </form>
       </div>
     </div>
   );
