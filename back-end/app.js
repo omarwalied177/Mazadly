@@ -1,14 +1,16 @@
 // The Express application, without listening on a port.
 // server.js runs it locally; api/index.js runs it as a Vercel function.
 const express = require('express');
+const mongoose = require('mongoose');
 
 const cors = require('cors');
 const helmet = require('helmet');
-const rateLimit = require('express-rate-limit');
 const dotenv = require('dotenv');
 
 dotenv.config();
 
+const requestId = require('./middleware/requestId');
+const { apiLimiter, writeLimiter, authLimiter } = require('./middleware/rateLimiters');
 
 const authRoutes = require('./routes/authRoutes');
 const adRoutes = require('./routes/adRoutes');
@@ -22,7 +24,28 @@ const app = express();
 
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(helmet());
+// Flat query strings only: `?a[b]=c` is refused instead of parsed into an
+// object, so a filter value can never arrive as a Mongo operator.
+app.set('query parser', 'simple');
+
+app.use(requestId);
+
+// The API answers JSON. It never renders HTML, so its policy can be the
+// strictest one: nothing may be loaded, framed or submitted anywhere.
+app.use(helmet({
+  contentSecurityPolicy: {
+    useDefaults: false,
+    directives: {
+      'default-src': ["'none'"],
+      'frame-ancestors': ["'none'"],
+      'base-uri': ["'none'"],
+      'form-action': ["'none'"],
+    },
+  },
+  crossOriginResourcePolicy: { policy: 'same-site' },
+  referrerPolicy: { policy: 'no-referrer' },
+  hsts: { maxAge: 63072000, includeSubDomains: true, preload: true },
+}));
 
 // Only the origins listed in CORS_ORIGIN may call this API from a browser.
 const allowedOrigins = (process.env.CORS_ORIGIN || 'http://localhost:5173')
@@ -34,48 +57,65 @@ app.use(cors({
   origin(origin, callback) {
     // No origin = same-origin, curl, or a server-to-server call.
     if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
-    return callback(new Error('Not allowed by CORS'));
+    const error = new Error('Not allowed by CORS');
+    error.status = 403;
+    return callback(error);
   },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  maxAge: 600,
 }));
 
-// 10 MB because the post-ad form sends photos as base64 data URLs (see the roadmap:
-// switch it to the multipart Cloudinary upload the API already supports).
-app.use(express.json({ limit: '10mb' }));
+app.use('/api', apiLimiter);
+app.use('/api', writeLimiter);
 
-// Brute-force protection on the credential endpoints.
-const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { success: false, message: 'Too many attempts. Try again in 15 minutes.' },
-});
-
-// Only the credential endpoints are limited. A limit on /api/auth/me would lock
-// out the session check after a handful of page reloads.
+// Credentials get their own, tighter budget.
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
+
+// The post-ad form still sends its photos as base64 data URLs, so this one
+// route needs a bigger body than anything else. Everything else stays small.
+app.use('/api/ads', express.json({ limit: '12mb' }), adRoutes);
+app.use(express.json({ limit: '256kb' }));
+
 app.use('/api/auth', authRoutes);
-app.use('/api/ads', adRoutes);
 app.use('/api/requests', requestRoutes);
 app.use('/api/bids', bidRoutes);
 app.use('/api/conversations', conversationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 
+// Liveness plus the one dependency that matters, so a bad deploy is visible
+// from outside without reading logs.
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, status: 'ok' });
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({
+    success: connected,
+    status: connected ? 'ok' : 'degraded',
+    database: connected ? 'up' : 'down',
+  });
 });
 
 app.use((req, res) => {
-  res.status(404).json({ success: false, message: 'Not found' });
+  res.status(404).json({ success: false, message: 'Not found', requestId: req.id });
 });
 
+// Every error leaves as JSON with a request id and never with a stack trace.
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
-  console.error(err.message);
-  res.status(500).json({ success: false, message: 'Server error' });
-});
+  const status = err.status || err.statusCode || 500;
 
+  if (status >= 500) {
+    console.error(`[${req.id}] ${req.method} ${req.originalUrl} failed:`, err.message);
+  }
+
+  let message = 'Server error';
+  if (status < 500) {
+    if (err.type === 'entity.too.large') message = 'That request is too large';
+    else if (err.name === 'MulterError') message = 'That upload is not allowed';
+    else message = err.message || 'Request failed';
+  }
+
+  res.status(status).json({ success: false, message, requestId: req.id });
+});
 
 module.exports = app;
