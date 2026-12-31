@@ -1,6 +1,6 @@
 const Request = require('../models/Request');
 const Notification = require('../models/Notification');
-const { requestInput, asNumber, asString } = require('../policies/input');
+const { requestInput, asNumber, asText } = require('../policies/input');
 const {
   canManageRequest, canRespondToOffers, canOfferOnRequest, canSeeOffers,
 } = require('../policies/access');
@@ -183,7 +183,9 @@ const offerOnRequest = async (req, res) => {
     if (price == null || price <= 0) {
       return res.status(400).json({ success: false, message: 'A valid price is required' });
     }
-    const note = asString((req.body || {}).note, 500) || '';
+    const parsedNote = asText((req.body || {}).note, 500, 'The note');
+    if (parsedNote.error) return res.status(400).json({ success: false, message: parsedNote.error });
+    const note = parsedNote.value || '';
 
     request.offers.push({ createdBy: req.user._id, sellerName: req.user.name, price, note });
     request.offersCount = request.offers.length;

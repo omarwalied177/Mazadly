@@ -1,5 +1,5 @@
 const Notification = require('../models/Notification');
-const { asString } = require('../policies/input');
+const { asString, asText } = require('../policies/input');
 
 const getNotifications = async (req, res) => {
   try {
@@ -15,7 +15,11 @@ const getNotifications = async (req, res) => {
 
 const createNotification = async (req, res) => {
   try {
-    const text = asString((req.body || {}).text, 300);
+    const parsedText = asText((req.body || {}).text, 300, 'Notification text');
+    if (parsedText.error) {
+      return res.status(400).json({ success: false, message: parsedText.error });
+    }
+    const text = parsedText.value;
     const type = asString((req.body || {}).type, 10);
     const adId = (req.body || {}).adId;
     if (!text) {

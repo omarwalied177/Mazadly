@@ -22,6 +22,17 @@ const asString = (value, maxLength = 200) => {
   return trimmed.slice(0, maxLength);
 };
 
+// Free text a person typed. Too long is an error the caller can report, not a
+// silent cut in the middle of someone's sentence.
+const asText = (value, maxLength, label = 'That field') => {
+  if (value === undefined || value === null || value === '') return { value: undefined };
+  if (typeof value !== 'string') return { error: `${label} must be text` };
+  const trimmed = value.trim();
+  if (!trimmed) return { value: undefined };
+  if (trimmed.length > maxLength) return { error: `${label} is limited to ${maxLength} characters` };
+  return { value: trimmed };
+};
+
 const asNumber = (value) => {
   if (typeof value === 'number' && Number.isFinite(value)) return value;
   if (typeof value === 'string' && value.trim() !== '') {
@@ -116,10 +127,16 @@ const AD_FIELDS = [
 // sellerName are decided by the server.
 const adInput = (body) => {
   const source = pick(body, AD_FIELDS);
+
+  const title = asText(source.title, 80, 'The title');
+  if (title.error) return { error: title.error };
+  const description = asText(source.description, 1500, 'The description');
+  if (description.error) return { error: description.error };
+
   const out = {
-    title: asString(source.title, 80),
+    title: title.value,
     category: asString(source.category, 60),
-    description: asString(source.description, 1500),
+    description: description.value,
     condition: asString(source.condition, 40),
     listingType: asString(source.listingType, 20),
     fixedPrice: asNumber(source.fixedPrice),
@@ -151,10 +168,16 @@ const REQUEST_FIELDS = [
 
 const requestInput = (body) => {
   const source = pick(body, REQUEST_FIELDS);
+
+  const title = asText(source.title, 100, 'The title');
+  if (title.error) return { error: title.error };
+  const specs = asText(source.specs, 1000, 'The description');
+  if (specs.error) return { error: specs.error };
+
   const out = {
-    title: asString(source.title, 100),
+    title: title.value,
     category: asString(source.category, 60),
-    specs: asString(source.specs, 1000),
+    specs: specs.value,
     minBudget: asNumber(source.minBudget),
     maxBudget: asNumber(source.maxBudget),
     currency: asString(source.currency, 8),
@@ -198,6 +221,7 @@ const emailProblem = (email) => {
 module.exports = {
   isPlainObject,
   asString,
+  asText,
   asNumber,
   asBoolean,
   pick,
