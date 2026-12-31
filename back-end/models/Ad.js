@@ -75,11 +75,10 @@ const adSchema = new mongoose.Schema({
   timestamps: true,
 });
 
-adSchema.pre('save', function setAuctionDefaults(next) {
+adSchema.pre('save', function setAuctionDefaults() {
   if (this.listingType === 'auction' && this.currentBid == null && this.startingBid != null) {
     this.currentBid = this.startingBid;
   }
-  next();
 });
 
 const Ad = mongoose.model('Ad', adSchema);
