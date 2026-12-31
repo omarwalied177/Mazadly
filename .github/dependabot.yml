@@ -1,0 +1,19 @@
+# Dependency updates, weekly, for both npm trees in this repository.
+# The security pass on 2026-12-31 had to fix advisories by hand (mongoose,
+# react-router, vite); this is what stops them piling up again.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+  - package-ecosystem: npm
+    directory: /back-end
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
