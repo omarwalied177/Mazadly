@@ -237,6 +237,10 @@ async function refreshDemoAuctions() {
 }
 
 async function seedDatabase() {
+  // SEED_DEMO=false keeps a real deployment free of sample rows. Default on so
+  // a fresh clone still has something to look at.
+  if (process.env.SEED_DEMO === 'false') return;
+
   const adCount = await Ad.countDocuments();
   if (adCount === 0) {
     await Ad.insertMany(demoAds.map((ad) => ({ ...ad, demo: true })));
