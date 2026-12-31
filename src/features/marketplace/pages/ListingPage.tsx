@@ -411,7 +411,11 @@ export function ListingPage() {
               <div className="mz-row">
                 <div>
                   <div className="mz-micro">Seller</div>
-                  <div className="mz-strong">{ad.sellerName || "Mazadly seller"}</div>
+                  {ad.sellerId ? (
+                    <Link to={`/seller/${ad.sellerId}`} className="mz-strong mz-link">{ad.sellerName || "Mazadly seller"}</Link>
+                  ) : (
+                    <div className="mz-strong">{ad.sellerName || "Mazadly seller"}</div>
+                  )}
                 </div>
                 {typeof ad.sellerRating === "number" && (
                   <span className="mz-state mz-num">

@@ -4,6 +4,7 @@ import { Root } from "../features/common/components/Root";
 import { LandingPage } from "../features/common/components/LandingPage";
 import { MarketplacePage } from "../features/marketplace/pages/MarketplacePage";
 import { ListingPage } from "../features/marketplace/pages/ListingPage";
+import { SellerPage } from "../features/sellers/pages/SellerPage";
 import { PostAdPage } from "../features/auctions/pages/PostAdPage";
 import { RequestProductPage } from "../features/requests/pages/RequestProductPage";
 import { BrowseRequestsPage } from "../features/requests/pages/BrowseRequestsPage";
@@ -71,6 +72,7 @@ export const router = createBrowserRouter([
       { path: "home", element: <Navigate to="/" replace /> },
       { path: "marketplace", Component: MarketplacePage },
       { path: "listing/:id", Component: ListingPage },
+      { path: "seller/:id", Component: SellerPage },
       { path: "place-bid/:id", Component: BidRedirect },
       { path: "requests", Component: BrowseRequestsPage },
       { path: "post-ad", Component: () => <ProtectedRoute Component={PostAdPage} /> },

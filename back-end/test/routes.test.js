@@ -19,6 +19,7 @@ const PUBLIC = new Set([
   'GET /api/ads/:id',
   'GET /api/requests',
   'GET /api/requests/:id',
+  'GET /api/sellers/:id',
   'GET /api/health',
 ]);
 
@@ -31,6 +32,7 @@ const MOUNTS = [
   ['/api/notifications', require('../routes/notificationRoutes')],
   ['/api/admin', require('../routes/adminRoutes')],
   ['/api/orders', require('../routes/orderRoutes')],
+  ['/api/sellers', require('../routes/sellerRoutes')],
 ];
 
 // Fills :params with a valid ObjectId so the request reaches the auth guard.

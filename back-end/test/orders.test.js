@@ -152,6 +152,7 @@ test('the order endpoints keep each side to its own half', {
         category: 'Cameras',
         description: 'Working body, slight brassing.',
         condition: 'Used',
+        images: ['https://example.com/camera.jpg'],
         listingType: 'fixed',
         fixedPrice: 4500,
       },

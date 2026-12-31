@@ -17,6 +17,8 @@ test('a listing payload cannot set fields the server owns', () => {
     title: 'A camera',
     listingType: 'auction',
     startingBid: '100',
+    condition: 'Used',
+    images: [PNG_DATA_URL],
     // Everything below is a privilege escalation if it lands.
     currentBid: 1,
     bidsCount: 0,
@@ -34,6 +36,23 @@ test('a listing payload cannot set fields the server owns', () => {
   for (const field of ['currentBid', 'bidsCount', 'sellerRating', 'watchers', 'status', 'demo', 'createdBy', 'sellerName', '_id']) {
     assert.strictEqual(value[field], undefined, `${field} must not be settable by the client`);
   }
+});
+
+test('a listing needs a grade from the list and at least one photo', () => {
+  const base = {
+    title: 'A camera',
+    listingType: 'fixed',
+    fixedPrice: 100,
+    images: [PNG_DATA_URL],
+  };
+
+  const graded = adInput({ ...base, condition: 'like new' });
+  assert.strictEqual(graded.value.condition, 'Like New');
+
+  assert.ok(adInput({ ...base, condition: 'excellent' }).error, 'a made-up grade is refused');
+  assert.ok(adInput({ ...base }).error, 'a missing grade is refused');
+  assert.ok(adInput({ ...base, condition: 'Used', images: [] }).error, 'a listing with no photo is refused');
+  assert.ok(adInput({ ...base, condition: 'Used', images: undefined }).error);
 });
 
 test('a request payload cannot set its own status or offers', () => {

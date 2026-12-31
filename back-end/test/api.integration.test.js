@@ -100,6 +100,7 @@ test('the API enforces its rules end to end', {
         category: 'Collectibles',
         description: 'A camera',
         condition: 'Used',
+        images: ['https://example.com/camera.jpg'],
         listingType: 'auction',
         startingBid: 50,
         bidIncrement: 10,

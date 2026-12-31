@@ -4,6 +4,8 @@
 // req.body into a model. Spreading the body is how a caller sets fields it does
 // not own: status, currentBid, sellerRating, demo, createdBy.
 
+const { normalizeCondition, CONDITION_GRADES } = require('./conditions');
+
 const MAX_IMAGES = 8;
 const MAX_IMAGE_BYTES = 1.5 * 1024 * 1024;
 const MAX_IMAGE_URL_LENGTH = 2048;
@@ -133,11 +135,18 @@ const adInput = (body) => {
   const description = asText(source.description, 1500, 'The description');
   if (description.error) return { error: description.error };
 
+  // The grade is a closed list: a seller cannot invent one, and the buyer can
+  // compare listings because the words mean the same thing on all of them.
+  const condition = normalizeCondition(source.condition);
+  if (!condition) {
+    return { error: `Choose a condition: ${CONDITION_GRADES.join(', ')}` };
+  }
+
   const out = {
     title: title.value,
     category: asString(source.category, 60),
     description: description.value,
-    condition: asString(source.condition, 40),
+    condition,
     listingType: asString(source.listingType, 20),
     fixedPrice: asNumber(source.fixedPrice),
     startingBid: asNumber(source.startingBid),
@@ -154,6 +163,9 @@ const adInput = (body) => {
 
   const images = sanitizeImages(body && body.images);
   if (images.error) return { error: images.error };
+  // A listing with no photograph is not something anyone can judge before
+  // paying. The form already asks; the server is where it is enforced.
+  if (images.images.length === 0) return { error: 'Add at least one photo' };
   out.images = images.images;
 
   return { value: out };
@@ -280,6 +292,7 @@ module.exports = {
   sanitizeImages,
   adInput,
   requestInput,
+  CONDITION_GRADES,
   orderInput,
   PAYMENT_METHODS,
   passwordProblem,
