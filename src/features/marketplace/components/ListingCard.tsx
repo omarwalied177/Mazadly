@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { ImageOff } from "lucide-react";
+import { ImageWithFallback } from "../../../shared/figma/ImageWithFallback";
 import { getPrice, type ApiAd } from "../../../shared/api/ads";
 import { formatMoney } from "../../../shared/lib/format";
 import { Countdown } from "./Countdown";
@@ -13,7 +14,7 @@ export function ListingCard({ ad }: { ad: ApiAd }) {
     <Link to={`/listing/${ad._id}`} className="mz-item">
       <div className="mz-item__media">
         {image ? (
-          <img src={image} alt={ad.title} loading="lazy" />
+          <ImageWithFallback src={image} alt={ad.title} loading="lazy" />
         ) : (
           <div
             style={{

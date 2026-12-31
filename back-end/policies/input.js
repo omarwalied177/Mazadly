@@ -218,6 +218,56 @@ const emailProblem = (email) => {
   return null;
 };
 
+// ─── Orders ─────────────────────────────────────────────────────────────────
+
+const PAYMENT_METHODS = ['instapay', 'cash_on_delivery'];
+const PHONE = /^[+]?[0-9][0-9 \-()]{6,22}$/;
+
+// What a buyer may say about their own order. The amount, the seller, the
+// listing title and the status are all decided on the server: none of them is
+// read from here.
+const orderInput = (body) => {
+  const paymentMethod = asString(body && body.paymentMethod, 24);
+  if (!paymentMethod || !PAYMENT_METHODS.includes(paymentMethod)) {
+    return { error: 'Choose a payment method: instapay or cash_on_delivery' };
+  }
+
+  const shipping = (body && body.shipping) || {};
+  if (!isPlainObject(shipping)) return { error: 'Delivery details are required' };
+
+  const name = asText(shipping.name, 80, 'The recipient name');
+  if (name.error) return { error: name.error };
+  if (!name.value) return { error: 'The recipient name is required' };
+
+  const phone = asText(shipping.phone, 24, 'The phone number');
+  if (phone.error) return { error: phone.error };
+  if (!phone.value || !PHONE.test(phone.value)) return { error: 'A phone number is required' };
+
+  const city = asText(shipping.city, 60, 'The city');
+  if (city.error) return { error: city.error };
+  if (!city.value) return { error: 'The city is required' };
+
+  const address = asText(shipping.address, 300, 'The address');
+  if (address.error) return { error: address.error };
+  if (!address.value) return { error: 'An address is required' };
+
+  const note = asText(shipping.note, 300, 'The delivery note');
+  if (note.error) return { error: note.error };
+
+  return {
+    value: {
+      paymentMethod,
+      shipping: {
+        name: name.value,
+        phone: phone.value,
+        city: city.value,
+        address: address.value,
+        ...(note.value ? { note: note.value } : {}),
+      },
+    },
+  };
+};
+
 module.exports = {
   isPlainObject,
   asString,
@@ -230,6 +280,8 @@ module.exports = {
   sanitizeImages,
   adInput,
   requestInput,
+  orderInput,
+  PAYMENT_METHODS,
   passwordProblem,
   emailProblem,
   MIN_PASSWORD,

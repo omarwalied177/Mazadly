@@ -5,6 +5,7 @@ const Notification = require('../models/Notification');
 const { adInput, asNumber, asString } = require('../policies/input');
 const { canManageAd, canBidOnAd } = require('../policies/access');
 const { recordAudit } = require('../utils/audit');
+const { canBuyFixed } = require('../policies/orders');
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -110,10 +111,21 @@ const getAdById = async (req, res) => {
       const topBid = await Bid.findOne({ ad: ad._id }).sort({ amount: -1, createdAt: 1 });
       payload.ended = true;
       payload.winner = topBid ? { name: topBid.bidderName || 'Bidder', amount: topBid.amount } : null;
+      // Whether this particular caller is the one who may order it. The id of
+      // the winner is not published, only the answer for the caller.
+      payload.youWon = Boolean(
+        req.user && topBid && topBid.createdBy
+        && String(topBid.createdBy) === String(req.user._id),
+      );
     } else {
       payload.ended = false;
       payload.winner = null;
+      payload.youWon = false;
     }
+
+    // The same rule the order endpoint applies, so the page can show the right
+    // control without re-implementing the check in the browser.
+    payload.canBuy = canBuyFixed(req.user, ad);
 
     return res.status(200).json({ success: true, data: payload });
   } catch (error) {

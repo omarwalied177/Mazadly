@@ -1,4 +1,4 @@
-import { API_BASE, parseJson } from "./client";
+import { API_BASE, authHeaders, parseJson } from "./client";
 
 export type ApiAd = {
   _id: string;
@@ -22,6 +22,10 @@ export type ApiAd = {
   sellerId?: string | null;
   ended?: boolean;
   winner?: { name: string; amount: number } | null;
+  /** Set by the API for this caller: an ended auction they won. */
+  youWon?: boolean;
+  /** Set by the API for this caller: a fixed listing they may buy. */
+  canBuy?: boolean;
 };
 
 export type ApiBidResponse = {
@@ -91,8 +95,11 @@ export async function fetchListings(query: ListingQuery = {}): Promise<ListingPa
   };
 }
 
-export async function fetchAdById(id: string) {
-  const response = await fetch(`${API_BASE}/ads/${id}`);
+export async function fetchAdById(id: string, token?: string | null) {
+  // The token is optional: the listing is public. When it is sent, the API can
+  // say whether this caller may buy it or has won it, instead of the browser
+  // re-deriving that rule.
+  const response = await fetch(`${API_BASE}/ads/${id}`, { headers: authHeaders(token) });
   const payload = await parseJson<ApiItemResponse<ApiAd>>(response);
   return payload.data;
 }

@@ -30,6 +30,7 @@ const MOUNTS = [
   ['/api/conversations', require('../routes/conversationRoutes')],
   ['/api/notifications', require('../routes/notificationRoutes')],
   ['/api/admin', require('../routes/adminRoutes')],
+  ['/api/orders', require('../routes/orderRoutes')],
 ];
 
 // Fills :params with a valid ObjectId so the request reaches the auth guard.

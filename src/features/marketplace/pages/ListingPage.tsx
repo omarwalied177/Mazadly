@@ -45,7 +45,7 @@ export function ListingPage() {
       setLoading(true);
       setLoadError("");
       try {
-        const listing = await fetchAdById(id);
+        const listing = await fetchAdById(id, user?.token);
         if (cancelled) return;
         setAd(listing);
         setAmount(String(getMinimumBid(listing)));
@@ -292,6 +292,11 @@ export function ListingPage() {
                       <p className="mz-small">
                         This auction closed on {formatDateTime(ad.auctionEndDate)}. Bidding is closed.
                       </p>
+                      {ad.youWon && (
+                        <Link to={`/checkout/${ad._id}`} className="mz-btn mz-btn--primary mz-btn--lg mz-btn--block">
+                          You won. Complete your order
+                        </Link>
+                      )}
                     </div>
                   ) : isAuthenticated ? (
                     <form onSubmit={handleBid} className="mz-stack-3">
@@ -371,9 +376,32 @@ export function ListingPage() {
                     <span className="mz-strong">Fixed price</span>
                   </div>
                   <hr className="mz-hair" />
-                  <p className="mz-small">
-                    There is no payment step in this build, so a fixed-price listing shows its price
-                    for reference. Auctions are where bidding works end to end.
+                  {ad.status === "sold" ? (
+                    <p className="mz-small">This item has been sold.</p>
+                  ) : ad.canBuy ? (
+                    <Link to={`/checkout/${ad._id}`} className="mz-btn mz-btn--primary mz-btn--lg mz-btn--block">
+                      Buy for {formatMoney(ad.fixedPrice)}
+                    </Link>
+                  ) : isAuthenticated ? (
+                    <p className="mz-small">
+                      {ad.sellerId && ad.sellerId === user?.id
+                        ? "This is your own listing, so you cannot buy it."
+                        : ad.sellerId
+                          ? "This item is no longer available to order."
+                          : "This is a sample listing with no seller behind it, so it cannot be bought."}
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="mz-btn mz-btn--primary mz-btn--lg mz-btn--block"
+                      onClick={() => navigate("/sign-in", { state: { from: `/listing/${ad._id}` } })}
+                    >
+                      Sign in to buy
+                    </button>
+                  )}
+                  <p className="mz-micro">
+                    Ordering records the deal and the delivery details. Mazadly does not take the
+                    payment: you pay the seller directly, and the order page shows how.
                   </p>
                 </>
               )}

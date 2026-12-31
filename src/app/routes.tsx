@@ -13,6 +13,9 @@ import { SignUpPage } from "../features/auth/pages/SignUpPage";
 import { AccountPage } from "../features/auth/pages/AccountPage";
 import { AdminPanelPage } from "../features/admin/pages/AdminPanelPage";
 import { MessagesPage } from "../features/messages/pages/MessagesPage";
+import { CheckoutPage } from "../features/orders/pages/CheckoutPage";
+import { OrderPage } from "../features/orders/pages/OrderPage";
+import { OrdersPage } from "../features/orders/pages/OrdersPage";
 import { RequestOffersPage } from "../features/requests/pages/RequestOffersPage";
 import { Link } from "react-router";
 
@@ -75,6 +78,9 @@ export const router = createBrowserRouter([
       { path: "offer-item/:id", Component: () => <ProtectedRoute Component={OfferItemPage} /> },
       { path: "requests/:id/offers", Component: () => <ProtectedRoute Component={RequestOffersPage} /> },
       { path: "account", Component: () => <ProtectedRoute Component={AccountPage} /> },
+      { path: "checkout/:id", Component: () => <ProtectedRoute Component={CheckoutPage} /> },
+      { path: "orders", Component: () => <ProtectedRoute Component={OrdersPage} /> },
+      { path: "orders/:id", Component: () => <ProtectedRoute Component={OrderPage} /> },
       { path: "messages", Component: () => <ProtectedRoute Component={MessagesPage} /> },
       { path: "messages/:id", Component: () => <ProtectedRoute Component={MessagesPage} /> },
       { path: "sign-in", Component: SignInPage },
