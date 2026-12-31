@@ -85,21 +85,19 @@ export function OrdersPage() {
         ) : (
           <div className="mz-stack-3">
             {orders.map((order) => (
-              <Link key={order._id} to={`/orders/${order._id}`} className="mz-panel mz-panel--pad">
-                <div className="mz-row">
-                  <div>
-                    <div className="mz-micro">
-                      {order.kind === "auction" ? "Auction win" : "Fixed price"} · {formatDate(order.createdAt)}
-                    </div>
-                    <div className="mz-strong">{order.listingTitle}</div>
-                    <div className="mz-micro">
-                      {scope === "selling" ? "Buyer" : "Seller"} · {formatMoney(order.amount)}
-                    </div>
-                  </div>
-                  <span className={`mz-state ${order.status === "received" ? "mz-state--ok" : ""}`}>
-                    {STATUS_LABEL[order.status]}
+              <Link key={order._id} to={`/orders/${order._id}`} className="mz-panel mz-panel--pad mz-order-row">
+                <span className="mz-order-row__main">
+                  <span className="mz-micro" style={{ display: "block" }}>
+                    {order.kind === "auction" ? "Auction win" : "Fixed price"} · {formatDate(order.createdAt)}
                   </span>
-                </div>
+                  <span className="mz-strong mz-order-row__title">{order.listingTitle}</span>
+                  <span className="mz-micro" style={{ display: "block" }}>
+                    {scope === "selling" ? "Buyer" : "Seller"} · {formatMoney(order.amount)}
+                  </span>
+                </span>
+                <span className={`mz-state mz-order-row__status ${order.status === "received" ? "mz-state--ok" : ""}`}>
+                  {STATUS_LABEL[order.status]}
+                </span>
               </Link>
             ))}
           </div>

@@ -1223,3 +1223,32 @@ img {
 [class*="bg-gradient"] {
   background-image: none !important;
 }
+
+/* An order row is a link that has to behave like the panel it sits in: block
+   level, so the border and the padding hold, and never wider than its column. */
+.mz-order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  text-decoration: none;
+  color: inherit;
+}
+.mz-order-row__main {
+  display: block;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.mz-order-row__title {
+  display: block;
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+.mz-order-row__status {
+  flex: 0 0 auto;
+  align-self: flex-start;
+}
+@media (max-width: 560px) {
+  .mz-order-row { align-items: flex-start; gap: var(--s3); }
+  .mz-order-row__status { white-space: normal; text-align: right; }
+}
