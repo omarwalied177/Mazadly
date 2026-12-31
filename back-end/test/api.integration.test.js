@@ -194,6 +194,18 @@ test('the API enforces its rules end to end', {
     response = await call('DELETE', `/api/admin/users/${basmaId}`, { token: basma });
     check('the only admin cannot delete themselves', () => assert.strictEqual(response.status, 400));
 
+    // ─── public reads ───────────────────────────────────────────────────────
+    // Every route on the public list has to answer 200 without a token. This is
+    // what catches a controller that throws for anonymous callers.
+    for (const path of ['/api/ads', '/api/ads?limit=1', '/api/requests', '/api/requests?limit=1']) {
+      response = await call('GET', path);
+      check(`anonymous GET ${path} answers 200`, () => assert.strictEqual(response.status, 200));
+    }
+    response = await call('GET', `/api/ads/${ad._id}`);
+    check('anonymous GET a listing answers 200', () => assert.strictEqual(response.status, 200));
+    response = await call('GET', `/api/requests/${request._id}`);
+    check('anonymous GET a request answers 200', () => assert.strictEqual(response.status, 200));
+
     // ─── query and body hygiene ─────────────────────────────────────────────
     response = await call('GET', '/api/ads?category[$ne]=nothing');
     check('an operator in the query string is ignored, not executed', () => assert.strictEqual(response.status, 200));

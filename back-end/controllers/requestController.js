@@ -1,6 +1,6 @@
 const Request = require('../models/Request');
 const Notification = require('../models/Notification');
-const { requestInput, asNumber, asText } = require('../policies/input');
+const { requestInput, asString, asNumber, asText } = require('../policies/input');
 const {
   canManageRequest, canRespondToOffers, canOfferOnRequest, canSeeOffers,
 } = require('../policies/access');
