@@ -1,4 +1,5 @@
 const Notification = require('../models/Notification');
+const { asString } = require('../policies/input');
 
 const getNotifications = async (req, res) => {
   try {
@@ -14,9 +15,14 @@ const getNotifications = async (req, res) => {
 
 const createNotification = async (req, res) => {
   try {
-    const { text, type, adId } = req.body;
+    const text = asString((req.body || {}).text, 300);
+    const type = asString((req.body || {}).type, 10);
+    const adId = (req.body || {}).adId;
     if (!text) {
       return res.status(400).json({ success: false, message: 'text is required' });
+    }
+    if (type && !['warning', 'info', 'success'].includes(type)) {
+      return res.status(400).json({ success: false, message: 'Unknown notification type' });
     }
 
     // Always written for the signed-in user, never for a userId supplied in the body.

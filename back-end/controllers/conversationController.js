@@ -4,10 +4,12 @@ const Ad = require('../models/Ad');
 const Request = require('../models/Request');
 const Notification = require('../models/Notification');
 
+const { isParticipant, idOf } = require('../policies/access');
+const { recordAudit } = require('../utils/audit');
+
 // Participants may be raw ids or populated user documents, depending on the query.
-const participantId = (p) => (p && p._id ? p._id : p).toString();
-const isParticipant = (conversation, userId) =>
-  (conversation.participants || []).some((p) => participantId(p) === userId.toString());
+const participantId = (p) => idOf(p);
+const mine = (req, conversation) => isParticipant(req.user, conversation);
 
 // ─── Start (or reopen) a thread ─────────────────────────────────────────────
 
@@ -57,6 +59,12 @@ const startConversation = async (req, res) => {
         ...(adId ? { ad: adId } : { request: requestId }),
       });
     }
+    await recordAudit(req, {
+      action: 'conversation.started',
+      targetType: 'Conversation',
+      targetId: conversation._id,
+      after: { about: adId ? 'listing' : 'request' },
+    });
     res.status(200).json({ success: true, data: conversation });
   } catch (error) {
     if (error.kind === 'ObjectId') return res.status(404).json({ success: false, message: 'Listing not found' });
@@ -110,7 +118,7 @@ const getMessages = async (req, res) => {
       .populate('ad', 'title')
       .populate('request', 'title');
     if (!conversation) return res.status(404).json({ success: false, message: 'Conversation not found' });
-    if (!isParticipant(conversation, req.user._id)) {
+    if (!mine(req, conversation)) {
       return res.status(403).json({ success: false, message: 'This conversation is not yours' });
     }
 
@@ -152,7 +160,7 @@ const sendMessage = async (req, res) => {
   try {
     const conversation = await Conversation.findById(req.params.id);
     if (!conversation) return res.status(404).json({ success: false, message: 'Conversation not found' });
-    if (!isParticipant(conversation, req.user._id)) {
+    if (!mine(req, conversation)) {
       return res.status(403).json({ success: false, message: 'This conversation is not yours' });
     }
     const body = String(req.body && req.body.body ? req.body.body : '').trim();
@@ -178,6 +186,10 @@ const sendMessage = async (req, res) => {
         type: 'info',
       });
     }
+
+    await recordAudit(req, {
+      action: 'message.sent', targetType: 'Conversation', targetId: conversation._id,
+    });
 
     res.status(201).json({ success: true, data: { id: message._id, body: message.body, createdAt: message.createdAt, mine: true } });
   } catch (error) {

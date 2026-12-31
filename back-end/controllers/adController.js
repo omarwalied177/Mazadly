@@ -2,63 +2,9 @@ const mongoose = require('mongoose');
 const Ad = require('../models/Ad');
 const Bid = require('../models/Bid');
 const Notification = require('../models/Notification');
-
-const parseNumber = (value) => {
-  if (value == null || value === '') return undefined;
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : undefined;
-};
-
-const normalizeAdPayload = (body) => {
-  const payload = { ...body };
-
-  if (typeof payload.images === 'string') {
-    payload.images = payload.images ? [payload.images] : [];
-  }
-
-  if (typeof payload.escrowOptIn === 'string') {
-    payload.escrowOptIn = payload.escrowOptIn === 'true';
-  }
-
-  payload.fixedPrice = parseNumber(payload.fixedPrice);
-  payload.startingBid = parseNumber(payload.startingBid);
-  payload.bidIncrement = parseNumber(payload.bidIncrement);
-  payload.sellerRating = parseNumber(payload.sellerRating);
-  payload.watchers = parseNumber(payload.watchers);
-
-  if (payload.auctionEndDate) {
-    payload.auctionEndDate = new Date(payload.auctionEndDate);
-  }
-
-  if (payload.listingType === 'auction' && payload.startingBid != null) {
-    payload.currentBid = payload.startingBid;
-    payload.bidsCount = 0;
-  }
-
-  return payload;
-};
-
-const createAd = async (req, res) => {
-  if (!req.user) {
-    return res.status(401).json({ success: false, message: 'Not authorized' });
-  }
-  try {
-    const payload = normalizeAdPayload(req.body);
-    payload.createdBy = req.user._id;
-    if (!payload.sellerName) payload.sellerName = req.user.name;
-
-    // If files were uploaded, use their Cloudinary URLs
-    if (req.files && req.files.length > 0) {
-      payload.images = req.files.map(f => f.path); // Cloudinary returns URL in f.path
-    }
-
-    const newAd = new Ad(payload);
-    const savedAd = await newAd.save();
-    res.status(201).json({ success: true, data: savedAd });
-  } catch (error) {
-    res.status(400).json({ success: false, message: error.message });
-  }
-};
+const { adInput, asNumber, asString } = require('../policies/input');
+const { canManageAd, canBidOnAd } = require('../policies/access');
+const { recordAudit } = require('../utils/audit');
 
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -69,25 +15,51 @@ const SORTS = {
   'price-desc': { currentBid: -1, fixedPrice: -1, createdAt: -1 },
 };
 
+// ─── Create ─────────────────────────────────────────────────────────────────
+
+const createAd = async (req, res) => {
+  try {
+    const { value, error } = adInput(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+
+    const payload = { ...value, createdBy: req.user._id, sellerName: req.user.name };
+
+    // Multipart uploads arrive as files, not as body fields.
+    if (req.files && req.files.length > 0) {
+      payload.images = req.files.map((file) => file.path);
+    }
+
+    const savedAd = await new Ad(payload).save();
+    await recordAudit(req, {
+      action: 'ad.created', targetType: 'Ad', targetId: savedAd._id, after: { listingType: savedAd.listingType },
+    });
+    return res.status(201).json({ success: true, data: savedAd });
+  } catch (validationError) {
+    return res.status(400).json({ success: false, message: validationError.message });
+  }
+};
+
+// ─── Read ───────────────────────────────────────────────────────────────────
+
 // Public listing feed: active items only, auctions that have already closed are
 // hidden unless the caller asks for them by id (getAdById) or passes includeEnded.
 const getAds = async (req, res) => {
   try {
-    const { category, listingType, q, sort = 'newest', includeEnded, page = 1, limit = 20 } = req.query;
+    const category = asString(req.query.category, 60);
+    const listingType = asString(req.query.listingType, 20);
+    const sort = asString(req.query.sort, 20);
+    const q = asString(req.query.q, 80);
+    const includeEnded = asString(req.query.includeEnded, 10);
+    const limit = asNumber(req.query.limit);
+    const page = asNumber(req.query.page);
 
     const conditions = [{ status: 'active' }];
 
-    if (category && category !== 'All categories') {
-      conditions.push({ category });
-    }
+    if (category && category !== 'All categories') conditions.push({ category });
+    if (listingType === 'auction' || listingType === 'fixed') conditions.push({ listingType });
 
-    if (listingType === 'auction' || listingType === 'fixed') {
-      conditions.push({ listingType });
-    }
-
-    const search = typeof q === 'string' ? q.trim().slice(0, 80) : '';
-    if (search) {
-      const pattern = new RegExp(escapeRegex(search), 'i');
+    if (q) {
+      const pattern = new RegExp(escapeRegex(q), 'i');
       conditions.push({ $or: [{ title: pattern }, { description: pattern }, { category: pattern }] });
     }
 
@@ -98,17 +70,16 @@ const getAds = async (req, res) => {
     }
 
     const query = { $and: conditions };
-    const perPage = Math.min(Math.max(Number(limit) || 20, 1), 60);
-    const currentPage = Math.max(Number(page) || 1, 1);
-    const skip = (currentPage - 1) * perPage;
+    const perPage = Math.min(Math.max(limit || 20, 1), 60);
+    const currentPage = Math.max(page || 1, 1);
 
     const total = await Ad.countDocuments(query);
     const ads = await Ad.find(query)
       .sort(SORTS[sort] || SORTS.newest)
-      .skip(skip)
+      .skip((currentPage - 1) * perPage)
       .limit(perPage);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       count: ads.length,
       total,
@@ -117,13 +88,13 @@ const getAds = async (req, res) => {
       data: ads,
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('getAds failed:', error.message);
+    return res.status(500).json({ success: false, message: 'Could not load the listings' });
   }
 };
 
 const getAdById = async (req, res) => {
   try {
-    // A malformed id is a missing listing, not a server error.
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(404).json({ success: false, message: 'Ad not found' });
     }
@@ -138,100 +109,151 @@ const getAdById = async (req, res) => {
     if (ad.listingType === 'auction' && ad.auctionEndDate && new Date(ad.auctionEndDate) <= new Date()) {
       const topBid = await Bid.findOne({ ad: ad._id }).sort({ amount: -1, createdAt: 1 });
       payload.ended = true;
-      payload.winner = topBid
-        ? { name: topBid.bidderName || 'Bidder', amount: topBid.amount }
-        : null;
+      payload.winner = topBid ? { name: topBid.bidderName || 'Bidder', amount: topBid.amount } : null;
     } else {
       payload.ended = false;
       payload.winner = null;
     }
 
-    res.status(200).json({ success: true, data: payload });
+    return res.status(200).json({ success: true, data: payload });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('getAdById failed:', error.message);
+    return res.status(500).json({ success: false, message: 'Could not load the listing' });
   }
 };
 
-const placeBid = async (req, res) => {
-  if (!req.user) {
-    return res.status(401).json({ success: false, message: 'Not authorized' });
-  }
-  try {
-    const amount = parseNumber(req.body.amount);
-    const bidderName = req.body.bidderName?.trim() || req.user.name || 'Anonymous Bidder';
+// ─── Bid ────────────────────────────────────────────────────────────────────
 
-    if (amount == null) {
+const placeBid = async (req, res) => {
+  try {
+    const amount = asNumber((req.body || {}).amount);
+    if (amount == null || amount <= 0) {
       return res.status(400).json({ success: false, message: 'A valid bid amount is required.' });
     }
-
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
       return res.status(404).json({ success: false, message: 'Item not found' });
     }
 
     const ad = await Ad.findById(req.params.id);
-    if (!ad) {
-      return res.status(404).json({ success: false, message: 'Item not found' });
-    }
+    if (!ad) return res.status(404).json({ success: false, message: 'Item not found' });
 
-    // A seller cannot bid on their own listing: that would let them fake demand
-    // and run the price up on their own item.
-    if (ad.createdBy && ad.createdBy.toString() === req.user._id.toString()) {
+    if (!canBidOnAd(req.user, ad)) {
       return res.status(400).json({ success: false, message: 'You cannot bid on your own listing.' });
     }
-
     if (ad.listingType !== 'auction') {
       return res.status(400).json({ success: false, message: 'This listing is not an auction.' });
     }
-
     if (ad.status !== 'active') {
       return res.status(400).json({ success: false, message: 'This item is no longer active.' });
     }
-
     if (ad.auctionEndDate && ad.auctionEndDate <= new Date()) {
       return res.status(400).json({ success: false, message: 'This auction has ended.' });
     }
 
-    const increment = ad.bidIncrement || 1;
-    const minimumBid = (ad.currentBid ?? ad.startingBid ?? 0) + increment;
+    const bidderName = asString((req.body || {}).bidderName, 80) || req.user.name || 'Anonymous Bidder';
 
-    if (amount < minimumBid) {
-      return res.status(400).json({
+    // The price check and the write are one atomic operation. Two bids landing
+    // in the same millisecond used to both read the old price and both pass.
+    const minimum = {
+      $add: [
+        { $ifNull: ['$currentBid', { $ifNull: ['$startingBid', 0] }] },
+        { $ifNull: ['$bidIncrement', 1] },
+      ],
+    };
+
+    const updated = await Ad.findOneAndUpdate(
+      {
+        _id: ad._id,
+        listingType: 'auction',
+        status: 'active',
+        auctionEndDate: { $gt: new Date() },
+        $expr: { $lte: [minimum, amount] },
+      },
+      { $set: { currentBid: amount }, $inc: { bidsCount: 1 } },
+      { new: true },
+    );
+
+    if (!updated) {
+      const current = ad.currentBid ?? ad.startingBid ?? 0;
+      const floor = current + (ad.bidIncrement || 1);
+      return res.status(409).json({
         success: false,
-        message: `Your bid must be at least $${minimumBid}.`,
+        message: `Your bid must be at least $${floor}. Another bid may have landed first.`,
       });
     }
 
-    const bid = await Bid.create({
-      ad: ad._id,
-      amount,
-      bidderName,
-      createdBy: req.user._id,
-    });
+    let bid;
+    try {
+      bid = await Bid.create({ ad: ad._id, amount, bidderName, createdBy: req.user._id });
+    } catch (bidError) {
+      // Put the listing back rather than leave a price with no bid behind it.
+      await Ad.updateOne({ _id: ad._id }, { $set: { currentBid: ad.currentBid }, $inc: { bidsCount: -1 } });
+      throw bidError;
+    }
 
-    ad.currentBid = amount;
-    ad.bidsCount = (ad.bidsCount || 0) + 1;
-    await ad.save();
-    // Notify the bidder
     await Notification.create({
       userId: req.user._id,
-      text: `Your bid of $${amount} on "${ad.title}" was placed successfully`,
+      text: `Your bid of $${amount} on "${updated.title}" was placed successfully`,
       type: 'info',
       adId: ad._id,
     });
-
-    // Notify the ad owner (if different from bidder)
-    if (ad.createdBy && ad.createdBy.toString() !== req.user._id.toString()) {
+    if (updated.createdBy && updated.createdBy.toString() !== req.user._id.toString()) {
       await Notification.create({
-        userId: ad.createdBy,
-        text: `New bid of $${amount} placed on your listing "${ad.title}"`,
+        userId: updated.createdBy,
+        text: `New bid of $${amount} placed on your listing "${updated.title}"`,
         type: 'info',
         adId: ad._id,
       });
     }
-    res.status(201).json({ success: true, data: { bid, ad } });
+
+    await recordAudit(req, {
+      action: 'bid.placed',
+      targetType: 'Ad',
+      targetId: ad._id,
+      before: { currentBid: ad.currentBid ?? ad.startingBid },
+      after: { currentBid: amount },
+    });
+
+    return res.status(201).json({ success: true, data: { bid, ad: updated } });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('placeBid failed:', error.message);
+    return res.status(500).json({ success: false, message: 'Could not place the bid' });
   }
 };
 
-module.exports = { createAd, getAds, getAdById, placeBid };
+// ─── Withdraw ───────────────────────────────────────────────────────────────
+
+// A seller can take down their own listing. Once someone has bid it stays up:
+// deleting it would erase a bid someone is relying on.
+const deleteAd = async (req, res) => {
+  try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Ad not found' });
+    }
+    const ad = await Ad.findById(req.params.id);
+    if (!ad) return res.status(404).json({ success: false, message: 'Ad not found' });
+
+    if (!canManageAd(req.user, ad)) {
+      return res.status(403).json({ success: false, message: 'This listing is not yours' });
+    }
+    if ((ad.bidsCount || 0) > 0) {
+      return res.status(409).json({
+        success: false,
+        message: 'This listing has bids, so it cannot be deleted',
+      });
+    }
+
+    await ad.deleteOne();
+    await recordAudit(req, {
+      action: 'ad.deleted', targetType: 'Ad', targetId: ad._id, before: { title: ad.title },
+    });
+    return res.status(200).json({ success: true, message: 'Listing deleted' });
+  } catch (error) {
+    console.error('deleteAd failed:', error.message);
+    return res.status(500).json({ success: false, message: 'Could not delete the listing' });
+  }
+};
+
+module.exports = {
+  createAd, getAds, getAdById, placeBid, deleteAd,
+};
