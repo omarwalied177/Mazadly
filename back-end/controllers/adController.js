@@ -170,7 +170,7 @@ const placeBid = async (req, res) => {
         $expr: { $lte: [minimum, amount] },
       },
       { $set: { currentBid: amount }, $inc: { bidsCount: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     if (!updated) {

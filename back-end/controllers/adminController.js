@@ -50,7 +50,7 @@ const updateAd = async (req, res) => {
     const before = await Ad.findById(req.params.id).select('status title');
     if (!before) return res.status(404).json({ success: false, message: 'Ad not found' });
 
-    const ad = await Ad.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    const ad = await Ad.findByIdAndUpdate(req.params.id, update, { returnDocument: 'after', runValidators: true });
     await recordAudit(req, {
       action: 'admin.ad_updated',
       targetType: 'Ad',
@@ -135,7 +135,7 @@ const updateRequest = async (req, res) => {
     if (!before) return res.status(404).json({ success: false, message: 'Request not found' });
 
     const request = await Request.findByIdAndUpdate(
-      req.params.id, { status }, { new: true, runValidators: true },
+      req.params.id, { status }, { returnDocument: 'after', runValidators: true },
     );
     await recordAudit(req, {
       action: 'admin.request_updated',
