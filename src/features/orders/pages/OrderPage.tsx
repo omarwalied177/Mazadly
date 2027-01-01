@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
-import { fetchOrder, setOrderStatus, type ApiOrder, type OrderStatus } from "../../../shared/api/orders";
+import { fetchOrder, rateOrder, setOrderStatus, type ApiOrder, type OrderStatus } from "../../../shared/api/orders";
 import { useAuth } from "../../../shared/context/AuthContext";
 import { formatDateTime, formatMoney } from "../../../shared/lib/format";
 import { PAYMENT_LABEL, STATUS_LABEL, nextActions, paymentLines } from "../orderCopy";
@@ -17,6 +17,10 @@ export function OrderPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState<OrderStatus | null>(null);
   const [actionError, setActionError] = useState("");
+  const [score, setScore] = useState(0);
+  const [comment, setComment] = useState("");
+  const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratingError, setRatingError] = useState("");
 
   const load = useCallback(async () => {
     if (!id || !user?.token) return;
@@ -44,6 +48,19 @@ export function OrderPage() {
       setActionError(err instanceof Error ? err.message : "That did not go through.");
     } finally {
       setBusy(null);
+    }
+  }
+
+  async function submitRating() {
+    if (!order || !user?.token) return;
+    setRatingBusy(true);
+    setRatingError("");
+    try {
+      setOrder(await rateOrder(user.token, order._id, { score, ...(comment.trim() ? { comment: comment.trim() } : {}) }));
+    } catch (err) {
+      setRatingError(err instanceof Error ? err.message : "That did not go through.");
+    } finally {
+      setRatingBusy(false);
     }
   }
 
@@ -138,6 +155,64 @@ export function OrderPage() {
                 ? "Both sides confirmed this order. It is finished."
                 : "This order was cancelled."}
             </p>
+          </div>
+        )}
+
+        {order.status === "received" && (
+          <div className="mz-panel mz-panel--pad mz-stack-3">
+            <h2 className="mz-h3">Rate the seller</h2>
+            {order.rating?.score ? (
+              <p className="mz-small">
+                You rated this sale {order.rating.score} out of 5.
+                {order.rating.comment ? ` "${order.rating.comment}"` : ""}
+              </p>
+            ) : isBuyer ? (
+              <>
+                <p className="mz-small">
+                  It is what the next buyer reads before sending money. You can do this once.
+                </p>
+                <div className="mz-row" style={{ justifyContent: "flex-start", gap: "var(--s2)" }}>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <button
+                      key={value}
+                      type="button"
+                      className={`mz-chip ${score >= value ? "is-active" : ""}`}
+                      aria-pressed={score >= value}
+                      aria-label={`${value} out of 5`}
+                      onClick={() => setScore(value)}
+                    >
+                      {value}
+                    </button>
+                  ))}
+                </div>
+                <div className="mz-field">
+                  <label className="mz-label" htmlFor="rating-comment">Anything to add (optional)</label>
+                  <textarea
+                    id="rating-comment"
+                    className="mz-textarea"
+                    rows={3}
+                    maxLength={280}
+                    value={comment}
+                    onChange={(event) => setComment(event.target.value)}
+                  />
+                </div>
+                {ratingError && <div className="mz-error">{ratingError}</div>}
+                <button
+                  type="button"
+                  className="mz-btn mz-btn--primary mz-btn--block"
+                  disabled={score === 0 || ratingBusy}
+                  onClick={submitRating}
+                >
+                  {ratingBusy ? "Saving…" : score === 0 ? "Pick a score first" : "Send the rating"}
+                </button>
+              </>
+            ) : (
+              <p className="mz-small">
+                {order.rating?.score
+                  ? `The buyer rated this sale ${order.rating.score} out of 5.`
+                  : "The buyer has not rated this sale yet."}
+              </p>
+            )}
           </div>
         )}
 

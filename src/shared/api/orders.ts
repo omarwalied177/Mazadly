@@ -21,6 +21,7 @@ export type ApiOrder = {
     note?: string;
   };
   timeline: { status: OrderStatus; at: string; by?: string }[];
+  rating?: { score: number; comment?: string; at?: string };
   createdAt: string;
   updatedAt: string;
 };
@@ -63,6 +64,20 @@ export async function fetchOrders(
 
 export async function fetchOrder(token: string, id: string): Promise<ApiOrder> {
   const response = await fetch(`${API_BASE}/orders/${id}`, { headers: authHeaders(token) });
+  const payload = await parseJson<ItemResponse>(response);
+  return payload.data;
+}
+
+export async function rateOrder(
+  token: string,
+  id: string,
+  rating: { score: number; comment?: string },
+): Promise<ApiOrder> {
+  const response = await fetch(`${API_BASE}/orders/${id}/rating`, {
+    method: "POST",
+    headers: { "content-type": "application/json", ...authHeaders(token) },
+    body: JSON.stringify(rating),
+  });
   const payload = await parseJson<ItemResponse>(response);
   return payload.data;
 }

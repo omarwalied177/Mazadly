@@ -20,7 +20,7 @@ const getSeller = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Seller not found' });
     }
 
-    const [listings, activeCount, completedSales] = await Promise.all([
+    const [listings, activeCount, completedSales, rating] = await Promise.all([
       Ad.find({ createdBy: user._id, status: 'active' })
         .sort({ createdAt: -1 })
         .limit(12),
@@ -28,7 +28,17 @@ const getSeller = async (req, res) => {
       // Only orders the buyer has confirmed as received count as a finished
       // sale. An order that was paid but never arrived is not a sale.
       Order.countDocuments({ seller: user._id, status: 'received' }),
+      // Only ratings on orders that actually finished. A one-star review of a
+      // deal that fell through is not a review of the seller.
+      Order.aggregate([
+        { $match: { seller: user._id, status: 'received', 'rating.score': { $gte: 1 } } },
+        { $group: { _id: null, average: { $avg: '$rating.score' }, count: { $sum: 1 } } },
+      ]),
     ]);
+
+    const ratingSummary = rating.length > 0
+      ? { average: Math.round(rating[0].average * 10) / 10, count: rating[0].count }
+      : { average: null, count: 0 };
 
     return res.status(200).json({
       success: true,
@@ -38,6 +48,7 @@ const getSeller = async (req, res) => {
         memberSince: user.createdAt,
         activeListings: activeCount,
         completedSales,
+        rating: ratingSummary,
         listings,
       },
     });

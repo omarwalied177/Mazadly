@@ -37,6 +37,15 @@ export function Footer() {
               <li>
                 <Link to="/requests">Request board</Link>
               </li>
+              <li>
+                <Link to="/terms">Terms</Link>
+              </li>
+              <li>
+                <Link to="/refunds">Returns and refunds</Link>
+              </li>
+              <li>
+                <Link to="/privacy">Privacy</Link>
+              </li>
             </ul>
           </div>
 

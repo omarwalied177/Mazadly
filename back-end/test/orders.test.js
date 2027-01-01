@@ -83,6 +83,15 @@ test('a deal runs forward only, and each side confirms its own half', () => {
   assert.strictEqual(policy.canMoveOrder(admin, order({ status: 'shipped' }), 'received'), true);
 });
 
+test('a rating is the buyer\'s, after receipt, once', () => {
+  const row = order({ status: 'received' });
+  assert.strictEqual(policy.canRateOrder(buyer, row), true);
+  assert.strictEqual(policy.canRateOrder(seller, row), false, 'the seller cannot rate the buyer');
+  assert.strictEqual(policy.canRateOrder(admin, row), false, 'nor can an admin');
+  assert.strictEqual(policy.canRateOrder(buyer, order({ status: 'shipped' })), false, 'not before receipt');
+  assert.strictEqual(policy.canRateOrder(buyer, order({ status: 'received', rating: { score: 5 } })), false, 'once only');
+});
+
 test('the order form accepts only what the buyer owns', () => {
   const good = {
     paymentMethod: 'instapay',

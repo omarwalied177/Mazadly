@@ -76,7 +76,18 @@ const canMoveOrder = (user, order, next) => {
   return false;
 };
 
+// Only the buyer rates, only after they confirmed the item arrived, and only
+// once. A seller cannot rate a buyer, and nobody can rate an order that never
+// finished.
+const canRateOrder = (user, order) => {
+  if (!user || !order) return false;
+  if (!isBuyer(user, order)) return false;
+  if (order.status !== 'received') return false;
+  return !(order.rating && order.rating.score);
+};
+
 module.exports = {
+  canRateOrder,
   ORDER_STATUSES,
   canSeeOrder,
   canBuyFixed,

@@ -25,6 +25,15 @@ const orderSchema = new mongoose.Schema({
     address: { type: String, required: true, maxlength: 300 },
     note: { type: String, maxlength: 300 },
   },
+  // The buyer's verdict, once and only once the order reached 'received'. It is
+  // about the seller, not the item: it is what the next stranger reads before
+  // deciding to send money.
+  rating: {
+    score: { type: Number, min: 1, max: 5 },
+    comment: { type: String, maxlength: 280 },
+    at: { type: Date },
+    by: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  },
   // One line per status change: who moved it and when. The audit log records
   // the same thing; this copy is what the two people can see on the order.
   timeline: [{

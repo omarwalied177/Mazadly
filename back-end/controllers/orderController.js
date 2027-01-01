@@ -2,13 +2,13 @@ const mongoose = require('mongoose');
 const Ad = require('../models/Ad');
 const Bid = require('../models/Bid');
 const Order = require('../models/Order');
-const { orderInput, asString } = require('../policies/input');
+const { orderInput, ratingInput, asString } = require('../policies/input');
 const orderPolicy = require('../policies/orders');
 const { recordAudit } = require('../utils/audit');
 
 const {
   canSeeOrder: canRead, canBuyFixed: canBuy, canOrderAuction: canSettle,
-  canMoveOrder: canMove, amountFor: priceOf,
+  canMoveOrder: canMove, amountFor: priceOf, canRateOrder: canRate,
 } = orderPolicy;
 
 const isObjectId = (value) => mongoose.Types.ObjectId.isValid(String(value || ''));
@@ -191,7 +191,45 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// The buyer's rating, once the order is finished. It is the only thing on the
+// site a stranger can read that a seller cannot write about themselves.
+const rateOrder = async (req, res) => {
+  try {
+    if (!isObjectId(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
+    if (!canRead(req.user, order)) {
+      return res.status(403).json({ success: false, message: 'That order is not yours' });
+    }
+    if (!canRate(req.user, order)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only the buyer can rate, only after confirming the item arrived, and only once',
+      });
+    }
+
+    const { value, error } = ratingInput(req.body);
+    if (error) return res.status(400).json({ success: false, message: error });
+
+    order.rating = { ...value, at: new Date(), by: req.user._id };
+    await order.save();
+
+    await recordAudit(req, {
+      action: 'order.rated', targetType: 'Order', targetId: order._id,
+      after: { score: value.score },
+    });
+
+    return res.status(200).json({ success: true, data: shapeOrder(order) });
+  } catch (err) {
+    console.error('rateOrder failed:', err.message);
+    return res.status(500).json({ success: false, message: 'Could not save the rating' });
+  }
+};
+
 module.exports = {
+  rateOrder,
   createOrder,
   getMyOrders,
   getSellingOrders,

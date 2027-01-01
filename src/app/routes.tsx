@@ -5,6 +5,9 @@ import { LandingPage } from "../features/common/components/LandingPage";
 import { MarketplacePage } from "../features/marketplace/pages/MarketplacePage";
 import { ListingPage } from "../features/marketplace/pages/ListingPage";
 import { SellerPage } from "../features/sellers/pages/SellerPage";
+import { TermsPage } from "../features/policies/pages/TermsPage";
+import { RefundsPage } from "../features/policies/pages/RefundsPage";
+import { PrivacyPage } from "../features/policies/pages/PrivacyPage";
 import { PostAdPage } from "../features/auctions/pages/PostAdPage";
 import { RequestProductPage } from "../features/requests/pages/RequestProductPage";
 import { BrowseRequestsPage } from "../features/requests/pages/BrowseRequestsPage";
@@ -85,6 +88,9 @@ export const router = createBrowserRouter([
       { path: "orders/:id", Component: () => <ProtectedRoute Component={OrderPage} /> },
       { path: "messages", Component: () => <ProtectedRoute Component={MessagesPage} /> },
       { path: "messages/:id", Component: () => <ProtectedRoute Component={MessagesPage} /> },
+      { path: "terms", Component: TermsPage },
+      { path: "refunds", Component: RefundsPage },
+      { path: "privacy", Component: PrivacyPage },
       { path: "sign-in", Component: SignInPage },
       { path: "sign-up", Component: SignUpPage },
       { path: "*", Component: NotFound },

@@ -75,6 +75,14 @@ export function SellerPage() {
               <dt>Completed sales</dt>
               <dd>{seller.completedSales}</dd>
             </div>
+            <div>
+              <dt>Rating</dt>
+              <dd>
+                {seller.rating.average === null
+                  ? "Not rated yet"
+                  : `${seller.rating.average} / 5 from ${seller.rating.count} ${seller.rating.count === 1 ? "sale" : "sales"}`}
+              </dd>
+            </div>
           </dl>
           <p className="mz-micro">
             A sale counts here only after the buyer confirms the item arrived. An order that was paid

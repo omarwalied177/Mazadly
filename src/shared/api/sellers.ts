@@ -7,6 +7,7 @@ export type ApiSeller = {
   memberSince: string;
   activeListings: number;
   completedSales: number;
+  rating: { average: number | null; count: number };
   listings: ApiAd[];
 };
 

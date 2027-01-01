@@ -104,6 +104,22 @@ test('the seller page shows history and never the email', {
 
     // The listing is sold, so it is no longer in the shop window.
     assert.strictEqual(response.json.data.activeListings, 0);
+    assert.deepStrictEqual(response.json.data.rating, { average: null, count: 0 }, 'no rating yet');
+
+    // Only the buyer rates, only after receipt, only once, and only 1 to 5.
+    response = await call('POST', `/api/orders/${orderId}/rating`, { token: sellerToken, body: { score: 5 } });
+    assert.strictEqual(response.status, 403, 'a seller cannot rate their own sale');
+    response = await call('POST', `/api/orders/${orderId}/rating`, { token: buyerToken, body: { score: 6 } });
+    assert.strictEqual(response.status, 400, 'six is not a rating');
+    response = await call('POST', `/api/orders/${orderId}/rating`, { token: buyerToken, body: { score: 4 } });
+    assert.strictEqual(response.status, 200, JSON.stringify(response.json));
+    assert.strictEqual(response.json.data.rating.score, 4);
+
+    response = await call('POST', `/api/orders/${orderId}/rating`, { token: buyerToken, body: { score: 1 } });
+    assert.strictEqual(response.status, 403, 'a rating cannot be replaced after the fact');
+
+    response = await call('GET', `/api/sellers/${sellerId}`);
+    assert.deepStrictEqual(response.json.data.rating, { average: 4, count: 1 });
 
     response = await call('GET', '/api/sellers/6b27d645815d9048848b75ad');
     assert.strictEqual(response.status, 404, 'an unknown id is a 404, not an empty page');

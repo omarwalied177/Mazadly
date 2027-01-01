@@ -280,7 +280,18 @@ const orderInput = (body) => {
   };
 };
 
+const ratingInput = (body) => {
+  const score = asNumber(body && body.score);
+  if (!Number.isInteger(score) || score < 1 || score > 5) {
+    return { error: 'A rating is a whole number from 1 to 5' };
+  }
+  const comment = asText(body && body.comment, 280, 'The comment');
+  if (comment.error) return { error: comment.error };
+  return { value: { score, ...(comment.value ? { comment: comment.value } : {}) } };
+};
+
 module.exports = {
+  ratingInput,
   isPlainObject,
   asString,
   asText,
